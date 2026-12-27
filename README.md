@@ -41,6 +41,7 @@ Programmet trenger nett når det åpnes, fordi p5.js hentes fra cdnjs.
 
 - [`index.html`](index.html): hele programmet i én fil.
 - [`assets/`](assets): Urtica design-logoen, og bildene til README og wiki.
+- [`verktoy/`](verktoy): lager wikien fra veiledningen i `index.html`. Endringer i veiledningen gjøres der, ikke i wikien.
 - [`p5js/`](p5js): samme program delt i `index.html`, `sketch.js` og `style.css`, for p5.js Web Editor eller VS Code.
 
 ## Personvern
