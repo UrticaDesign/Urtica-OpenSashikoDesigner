@@ -56,7 +56,7 @@ aside .body{padding:0 14px 12px}
 .mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;gap:4px}
 .mode button{min-height:48px;border:0;border-radius:6px;background:transparent;font-weight:700;font-size:15px;cursor:pointer;padding:0 4px}
 .mode button[aria-pressed=true]{background:var(--ai);color:var(--kinari)}
-.mnote{margin:8px 2px 0}.hint{display:block;font-size:12px;line-height:1.35;color:var(--muted);margin:-6px 0 10px}.step0 .hint{margin:4px 2px 0}#draghint{margin:6px 2px 0}.row.chk+.hint{margin-top:-4px}
+.mnote{margin:8px 2px 0}.hint{display:block;font-size:12px;line-height:1.35;color:var(--muted);margin:-6px 0 10px}.step0 .hint{margin:4px 2px 0}#draghint{margin:6px 2px 0}@media(max-width:959px){main>#draghint{margin:-8px 2px -6px}#msg:empty{min-height:0;margin-top:0}}.row.chk+.hint{margin-top:-4px}
 .step0{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
 .step0 h2{font-size:17px;margin:0 0 10px}
 aside h2 b,aside summary b,.step0 h2 b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ai);color:var(--kinari);font-size:13px;margin-right:6px;vertical-align:1px}
