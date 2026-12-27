@@ -7,7 +7,7 @@ from urllib.parse import quote
 html=open(sys.argv[1],encoding='utf-8').read()
 g=json.loads(re.search(r'id="guidedata"[^>]*>(.*?)</script>',html,re.S).group(1))
 R='https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner'; W=R+'/wiki/'; RAW='https://raw.githubusercontent.com/UrticaDesign/Urtica-OpenSashikoDesigner/main/'
-APP='https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY'
+APP='https://urticadesign.github.io/Urtica-OpenSashikoDesigner/'
 H=R+'/releases/latest/download/Urtica-OpenSashikoDesigner-uten-nett.html'
 Z=R+'/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip'
 out=os.path.join(sys.argv[2],'')

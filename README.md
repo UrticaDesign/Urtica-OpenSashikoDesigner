@@ -3,7 +3,7 @@
 Et verktøy i nettleseren som lager sashiko-mønstre til håndsøm, broderisymaskin og penplotter, med mål i millimeter.
 Hele programmet er én HTML-fil.
 
-<a href="https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY"><img src="assets/knapper/apne-nb.png" width="320" alt="Åpne generatoren"></a>
+<a href="https://urticadesign.github.io/Urtica-OpenSashikoDesigner/"><img src="assets/knapper/apne-nb.png" width="320" alt="Åpne generatoren"></a>
 
 **[Les veiledningen i wikien](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki)** · [English guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English)
 
@@ -18,13 +18,14 @@ Hele programmet er én HTML-fil.
 
 ## Kom i gang
 
-1. [Åpne generatoren](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) i nettleseren.
+1. [Åpne generatoren](https://urticadesign.github.io/Urtica-OpenSashikoDesigner/) i nettleseren.
 2. Velg formål, gå gjennom trinnene i panelet, og eksporter designet.
 
 ### Uten nett
 
 [Last ned HTML-filen](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/releases/latest/download/Urtica-OpenSashikoDesigner-uten-nett.html) og åpne den i nettleseren på en datamaskin.
-Den finnes også som [zip-fil](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip). p5.js og skrifttypen er bygget inn, så alt virker uten nett.
+På iPad: åpne [nettsiden](https://urticadesign.github.io/Urtica-OpenSashikoDesigner/) i Safari, legg den til på Hjem-skjermen og åpne den én gang derfra med nett.
+HTML-filen finnes også som [zip-fil](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip). p5.js og skrifttypen er bygget inn, så alt virker uten nett.
 
 ## Funksjoner
 
@@ -60,7 +61,7 @@ Den finnes også som [zip-fil](https://github.com/UrticaDesign/Urtica-OpenSashik
 
 Designet blir i nettleseren din og sendes ikke noe sted. Siden henter p5.js fra cdnjs og skrifttypen fra
 Google Fonts, så disse tjenestene mottar vanlige nettforespørsler.
-Versjonen uten nett henter ingenting.
+Siden ligger på GitHub Pages. HTML-filen for bruk uten nett henter ingenting.
 
 ## Lisens
 
@@ -79,12 +80,12 @@ Kode og skrift fra andre har egne lisenser:
 
 ## English summary
 
-<a href="https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY"><img src="assets/knapper/apne-en.png" width="320" alt="Open the generator"></a>
+<a href="https://urticadesign.github.io/Urtica-OpenSashikoDesigner/"><img src="assets/knapper/apne-en.png" width="320" alt="Open the generator"></a>
 
 **Urtica OpenSashikoDesigner** is a browser tool that creates sashiko patterns for hand sewing, embroidery machines
 (Ink/Stitch) and pen plotters, in real millimetres. It exports 1:1 PDF templates with sewing guidance and layered SVG
 files, and a simulator plays back the sewing or drawing order. A simple mode for beginners starts from ready-made
-examples. [Open the generator](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) online, or
+examples. [Open the generator](https://urticadesign.github.io/Urtica-OpenSashikoDesigner/) online, or
 [download the offline HTML file](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/releases/latest/download/Urtica-OpenSashikoDesigner-uten-nett.html) and open it in a browser on a computer (also as a [zip file](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip)). The [user guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English) is in the wiki.
 The interface is available in Norwegian, Danish, English, Swedish and German.
 
