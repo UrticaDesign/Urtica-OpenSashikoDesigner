@@ -1,4 +1,4 @@
-Sashiko-generatoren – p5.js-prosjekt (Urtica design)
+Urtica OpenSashikoDesigner – p5.js-prosjekt (Urtica design)
 
 Filer:
   index.html  – siden, tekstene på alle språk, veiledningen og PDF-fonten
