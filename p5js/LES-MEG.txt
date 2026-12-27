@@ -3,14 +3,15 @@ Urtica OpenSashikoDesigner – p5.js-prosjekt (Urtica design)
 Filer:
   index.html  – siden, tekstene på alle språk, veiledningen og PDF-fonten
   sketch.js   – all p5.js-koden (setup, draw og resten)
-  style.css   – utseendet
+  style.css   – utseendet og skriften
+  p5.min.js   – p5.js 1.9.4 (LGPL-2.1)
 
 Åpne lokalt:
-  Pakk ut mappen og dobbeltklikk på index.html. Siden henter p5.js 1.9.4
-  fra nettet, så maskinen må være på nett.
+  Pakk ut mappen og dobbeltklikk på index.html. p5.js 1.9.4 og skriften
+  ligger i mappen, så det virker uten nett.
   I VS Code: åpne mappen og bruk Live Server eller p5.js-tillegget.
 
 p5.js Web Editor:
   Editoren kan ikke åpne en zip-fil. Lag en ny sketch, og bytt ut
-  innholdet i index.html, sketch.js og style.css med filene herfra
+  innholdet i index.html, sketch.js, style.css og p5.min.js med filene herfra
   (eller last dem opp via + i fillisten og slett de gamle).

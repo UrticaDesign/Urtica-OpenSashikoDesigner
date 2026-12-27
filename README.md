@@ -18,10 +18,13 @@ Hele programmet er én HTML-fil.
 
 ## Kom i gang
 
-1. [Åpne generatoren](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) i nettleseren. Du kan også laste ned [`index.html`](index.html) og åpne filen selv.
+1. [Åpne generatoren](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) i nettleseren.
 2. Velg formål, gå gjennom trinnene i panelet, og eksporter designet.
 
-Programmet trenger nett når det åpnes, fordi p5.js hentes fra cdnjs.
+### Uten nett
+
+[Last ned versjonen uten nett](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip), pakk ut zip-filen og åpne HTML-filen i nettleseren
+på en datamaskin. p5.js og skrifttypen er bygget inn, så alt virker uten nett.
 
 ## Funksjoner
 
@@ -44,15 +47,18 @@ Programmet trenger nett når det åpnes, fordi p5.js hentes fra cdnjs.
 
 ## Filer
 
-- [`index.html`](index.html): hele programmet i én fil.
+- [`index.html`](index.html): hele programmet i én fil. Henter p5.js og skrifttypen fra nettet.
+- [`uten-nett/`](uten-nett): samme program med alt innebygd. `sw.js` bruker filen når siden ligger på GitHub Pages.
 - [`assets/`](assets): Urtica design-logoen, og bildene til README og wiki.
 - [`verktoy/`](verktoy): lager wikien fra veiledningen i `index.html`. Endringer i veiledningen gjøres der, ikke i wikien.
+  `bygg-uten-nett.py` lager `uten-nett/` og `p5js/` på nytt, og kjøres etter hver endring i `index.html`.
 - [`p5js/`](p5js): samme program delt i `index.html`, `sketch.js` og `style.css`, for p5.js Web Editor eller VS Code.
 
 ## Personvern
 
 Designet blir i nettleseren din og sendes ikke noe sted. Siden henter p5.js fra cdnjs og skrifttypen fra
 Google Fonts, så disse tjenestene mottar vanlige nettforespørsler.
+Versjonen uten nett henter ingenting.
 
 ## Lisens
 
@@ -75,8 +81,8 @@ Kode og skrift fra andre har egne lisenser:
 
 **Urtica OpenSashikoDesigner** is a browser tool that creates sashiko patterns for hand sewing, embroidery machines
 (Ink/Stitch) and pen plotters, in real millimetres. It exports 1:1 PDF templates with sewing guidance and layered SVG
-files, and a simulator plays back the sewing or drawing order. [Open the generator](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) online, or download [`index.html`](index.html) and open it in a browser (it needs
-internet access to load p5.js). The [user guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English) is in the wiki.
+files, and a simulator plays back the sewing or drawing order. [Open the generator](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) online, or
+[download the offline version](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip), unzip it and open the HTML file in a browser on a computer. The [user guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English) is in the wiki.
 The interface is available in Norwegian, Danish, English, Swedish and German.
 
 License: [GNU GPL v3.0](LICENSE) © 2026 Urtica design. The patterns you make are yours. The Urtica design logo belongs to
