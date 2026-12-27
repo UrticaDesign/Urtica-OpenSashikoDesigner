@@ -203,7 +203,7 @@ const PAT={
  kikko:{vars:[["Luft mellom sekskantene", 0, 40, 1, 0, "%"], ["Innerste ring", 30, 90, 1, 75, "%"]],n:'Kikkō – skilpaddeskjold',t:1,hd:{size:16.5},size:15.5,rot:0,cnt:['Ringer per sekskant',1,3,1],gen:genKikko,d:'Sekskanter som skilpaddeskall, et symbol for langt liv.'},
  kagome:{n:'Kagome – kurvfletning',t:1,size:14,rot:0,gen:genKagome,d:'Tre linjeretninger som fletter sekskanter og trekanter.'},
  shippo:{vars:[["Sirkel i midten", 0, 90, 1, 0, "%"]],n:'Shippō – sju skatter',t:1,size:14,rot:0,gen:genShippo,d:'Sirkler som overlapper og danner blader.'},
- seigaiha:{vars:[["Radavstand", 35, 75, 1, 50, "%"]],n:'Seigaiha – havbølger',t:1,size:20,rot:0,cnt:['Ringer',2,6,4],gen:genSeigaiha,d:'Rader av halvsirkler. Buene ender mot buen foran og får mellomrom der.'},
+ seigaiha:{vars:[["Radavstand", 35, 75, 1, 50, "%"]],n:'Seigaiha – havbølger',t:1,hd:{size:37},size:20,rot:0,cnt:['Ringer',2,6,4],gen:genSeigaiha,d:'Rader av halvsirkler. Buene ender mot buen foran og får mellomrom der.'},
  yabane:{vars:[["Vinkel på fjærene", 20, 120, 1, 50, "%"], ["Loddrette linjer (1 = med, 0 = uten)", 0, 1, 1, 1, ""]],n:'Yabane – pilfjær',t:1,size:10,rot:0,gen:genYabane,d:'Pilfjær i kolonner, sikter mot målet.'},
  higaki:{vars:[["Linjeender (0 luft, 1 rører, 2 går over)",0,2,1,0,""],["Luft eller overlapp",0,40,1,10,"%"],["Bølgehøyde",0,30,1,0,"%"],["Samle linjene (− mot kantene, + mot midten)",-60,60,1,0,"%"],["Ruter per retningsskifte",1,4,1,1,""],["Forskyv annenhver rad",0,50,1,0,"%"],["Andel tomme ruter",0,60,1,0,"%"],["Ramme rundt hver rute (1 = ja)",0,1,1,0,""]],x:1,seed:1,n:'Higaki – flettverk',t:1,size:12,rot:45,cnt:['Linjer per rute',2,6,3],gen:genHigaki,d:'Korte linjer som skifter retning rute for rute, som et flettet gjerde.'},
  hishi:{vars:[["Høyde i forhold til bredde", 30, 150, 1, 58, "%"]],n:'Hishi – rutergitter',t:1,size:17,rot:0,gen:genHishi,d:'Diamanter i et skrått gitter.'},
@@ -242,7 +242,7 @@ const PAT={
  juji:{vars:[['Mellomrom mellom kryssene',1,4,1,2,''],['Andel tomme motiver',0,60,1,0,'%']],seed:1,n:'Jūji-zashi – kryss',t:1,size:5,rot:0,kind:'st',noWord:1,gen:genCross,d:'Små kryss i forskjøvne rader. Hver arm er ett sting, med luft i midten.'},
  komezashi:{vars:[['Mellomrom mellom kryssene',1,4,1,2,''],['Andel tomme motiver',0,60,1,0,'%']],seed:1,n:'Komezashi – risstjerner',t:1,size:5,rot:0,kind:'st',noWord:1,gen:genCross,d:'Kryss med skråsting, som tegnet for ris (米). Et tradisjonelt mønster for slitesterke flater.'},
  ajiro:{vars:[['Linjer per rute',2,5,1,3,''],['Trinn i hver retning',1,4,1,2,'']],n:'Ajiro – kurvfletning i trinn',t:1,size:12,rot:0,gen:genAjiro,d:'Grupper av parallelle linjer som skifter retning i skrå trinn, som flettet bambus eller siv i kurver og gjerder.'},
- inazuma:{vars:[['Omdreininger i hver spiral',1,3,1,2,''],['Forskyv annenhver rad (1 = ja)',0,1,1,1,'']],n:'Inazuma – lyn',t:1,size:16,rot:0,gen:genInazuma,d:'Kantete spiraler som henger sammen to og to, som lynglimt. Et gammelt tegn for kraft og for regn som gir god avling.'},
+ inazuma:{vars:[['Omdreininger i hver spiral',1,3,1,2,''],['Forskyv annenhver rad (1 = ja)',0,1,1,1,'']],n:'Inazuma – lyn',t:1,hd:{size:28},size:16,rot:0,gen:genInazuma,d:'Kantete spiraler som henger sammen to og to, som lynglimt. Et gammelt tegn for kraft og for regn som gir god avling.'},
  nanako:{vars:[['Sirkelstørrelse',20,45,1,36,'%'],['Andel tomme motiver',0,60,1,0,'%']],seed:1,n:'Nanako – fiskerogn',t:1,hd:{size:15},size:14,rot:0,gen:genNanako,d:'Små sirkler i forskjøvne rader, som rogn. Står for fruktbarhet og rikdom, og fyller flater jevnt.'},
  kakushippo:{vars:[['Overlapp',55,95,1,75,'%'],['Andel tomme motiver',0,60,1,0,'%']],seed:1,n:'Kaku-shippō – kantete sju skatter',t:1,x:1,size:14,rot:0,gen:genKakuShippo,d:'Shippō med rette linjer: ruter som overlapper hverandre og danner små ruter og kryss. Står for rikdom og harmoni.'},
  futaebishi:{vars:[['Luft til indre rute',10,40,1,25,'%'],['Indre rute i annenhver (1 = ja)',0,1,1,0,''],['Høyde i forhold til bredde',40,200,1,100,'%']],n:'Futae-bishi / Kawari-hishi – doble ruter',t:1,size:16,rot:0,gen:genFutaeBishi,d:'Rutergitter med en mindre rute inne i hver rute. Med indre rute i annenhver blir det kawari-hishi, en vekslende variant.'},
@@ -724,7 +724,7 @@ function sdfLoops(F,lv){const{D,nx,ny,x0,y0,res}=F,v=(i,j)=>D[j*nx+i]-lv,segs=[]
   const Q=[];for(let i=0;i<P.length;i++){const a=Q.length?Q.at(-1):P.at(-1),b=P[i],c=P[(i+1)%P.length];const cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(cr)>1e-4*res*res||!Q.length)Q.push(b)}
   if(Q.length>=3)out.push(Q)}
  return out}
-function build(){if(!(S.size<=20))S.size=20;const[W,H]=dims(),shape=shapePoly(W,H),warn=[],pieces=[],SL=S.stitch,GP=S.gap,P=PAT[S.pattern],amin=Math.max(1,.5*Math.hypot(W,H)/(P.id==='seigaiha'?30:150)),LN=asLines();let a=Math.max(S.size,amin);if(S.size<amin)warn.push(`Rutestørrelsen er satt til minst ${fmt(amin,1)} mm for dette formatet, ellers blir mønsteret for tett til å sy`);let dropped=0;
+function build(){if(!(S.size<=40))S.size=40;const[W,H]=dims(),shape=shapePoly(W,H),warn=[],pieces=[],SL=S.stitch,GP=S.gap,P=PAT[S.pattern],amin=Math.max(1,.5*Math.hypot(W,H)/(P.id==='seigaiha'?30:150)),LN=asLines();let a=Math.max(S.size,amin);if(S.size<amin)warn.push(`Rutestørrelsen er satt til minst ${fmt(amin,1)} mm for dette formatet, ellers blir mønsteret for tett til å sy`);let dropped=0;
  const nF=+S.frameLines;
  const JN=nF>0&&S.joinFrame,JE=JN&&P.kind!=='loop'&&P.kind!=='st';let JF=null,JFseg=null,JFbp=null;
  const FP=[],FC=nF>1?S.frameCorner:'sep';for(let k=0;k<nF;k++){const f=inset(shape,S.margin+k*S.frameSpacing);if(!f){warn.push('Rammelinje '+(k+1)+' får ikke plass i formen.');continue}FP.push(f)}
@@ -997,7 +997,8 @@ function msg(t){$('#msg').textContent=tr(t)}
    Innstillingene pakkes som bits og skrives med 0-9A-Za-z etter # i adressen. Siden på claude.ai slipper
    bare gjennom 128 tegn etter #, derfor lagres bare det som avviker fra startverdiene under.
    LNK er formatet i lenker som allerede er delt: nye felt legges til SIST, og rekkefølge, startverdier,
-   grenser og lister endres aldri (bruk ny versjon, «d2-», om det trengs). */
+   grenser og lister endres aldri (bruk ny versjon, «d2-», om det trengs).
+   Rutestørrelse over 20 mm (tillatt opp til 40 fra des. 2026) skrives som fritt tall og leses med grensen 40 i linkRead. */
 const LINK_URL='https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY#',LINK_MAX=128;
 const LPAT=["asanoha", "kikko", "kagome", "shippo", "seigaiha", "yabane", "higaki", "hishi", "uroko", "koshi", "masu", "yamagata", "tatewaku", "hito", "hitoRnd", "hitoWord", "hitoIso", "sqAsa", "waves", "echo", "truchet", "maze", "spiral", "overlay", "warp", "rosette", "bands", "stars", "laby", "claby", "web", "sayagata", "bishamon", "amime", "matsukawa", "hanabishi", "nowaki", "fundo", "igeta", "kaki", "juji", "komezashi", "ajiro", "inazuma", "nanako", "kakushippo", "futaebishi", "yarai", "tsunagibishi", "hana", "sakura", "kikkoHana", "kawariHana", "koru", "mandala", "voronoi", "flow", "textfill"];
 const LNK=[
@@ -1046,7 +1047,7 @@ function linkRead(h){const m=/^d1-([0-9A-Za-z]{3,125})$/.exec(h);if(!m)return nu
   else if(t==='e'){const v=f[3][g(7)];if(v===undefined)return null;o[k]=v}
   else if(t==='c')o[k]=g(1)?null:'#'+g(24).toString(16).padStart(6,'0');
   else if(t==='n'){let v;if(!g(1))v=lVal(f,g(lBits(lSteps(f))));else if(!g(1))v=(g(18)-131072)/100;else{const dv=new DataView(new ArrayBuffer(8));dv.setUint32(0,g(32));dv.setUint32(4,g(32));v=dv.getFloat64(0)}
-   if(!Number.isFinite(v))return null;o[k]=Math.min(f[4],Math.max(f[3],v))}
+   if(!Number.isFinite(v))return null;o[k]=Math.min(k==='size'?40:f[4],Math.max(f[3],v))}
   else{const n=g(7),u=new Uint8Array(n);for(let j=0;j<n;j++)u[j]=g(8);o[k]=new TextDecoder().decode(u).replace(/[\p{C}\p{Zl}\p{Zp}\ufffd]/gu,'').slice(0,40)}
   if(bad)return null}
  if(bad||p!==b.length)return null;
@@ -1092,7 +1093,7 @@ const G=[
   {t:'note',l:()=>esc(PAT[S.pattern].d)},
   {k:'word',l:'Skriv et ord eller navn (Hitomezashi)',t:'txt',when:()=>PAT[S.pattern].kind==='st'&&S.pattern!=='hitoIso'&&!PAT[S.pattern].noWord},
   {k:'text',l:'Tekst eller initialer',t:'txt',when:()=>S.pattern==='textfill'},
-  {k:'size',l:()=>PAT[S.pattern].sl||(PAT[S.pattern].kind==='st'?'Rutestørrelse (= sting og mellomrom)':'Rutestørrelse'),min:0,max:20,step:.5,u:'mm'},
+  {k:'size',l:()=>PAT[S.pattern].sl||(PAT[S.pattern].kind==='st'?'Rutestørrelse (= sting og mellomrom)':'Rutestørrelse'),min:0,max:40,step:.5,u:'mm'},
   {k:'v1',l:()=>PAT[S.pattern].vars[0][0],min:()=>PAT[S.pattern].vars[0][1],max:()=>PAT[S.pattern].vars[0][2],step:()=>PAT[S.pattern].vars[0][3],u:()=>PAT[S.pattern].vars[0][5],when:()=>!!PAT[S.pattern].vars},
   {k:'v2',l:()=>PAT[S.pattern].vars[1][0],min:()=>PAT[S.pattern].vars[1][1],max:()=>PAT[S.pattern].vars[1][2],step:()=>PAT[S.pattern].vars[1][3],u:()=>PAT[S.pattern].vars[1][5],when:()=>!!(PAT[S.pattern].vars&&PAT[S.pattern].vars[1])},
   {k:'v3',l:()=>PAT[S.pattern].vars[2][0],min:()=>PAT[S.pattern].vars[2][1],max:()=>PAT[S.pattern].vars[2][2],step:()=>PAT[S.pattern].vars[2][3],u:()=>PAT[S.pattern].vars[2][5],when:()=>!!(PAT[S.pattern].vars&&PAT[S.pattern].vars[2])},
@@ -1569,8 +1570,8 @@ async function pngOut(){const{W,H}=M;let dpi=+S.pngDpi,px=W/25.4*dpi,py=H/25.4*d
  const cv=document.createElement('canvas');cv.width=Math.round(px);cv.height=Math.round(py);const ctx=cv.getContext('2d');renderTo(ctx,dpi/25.4,0,0,{look:look(),clear:S.pngClear});
  const b=await new Promise(r=>cv.toBlob(r,'image/png'));return{b,note}}
 
-async function tune(){const P=PAT[S.pattern];if(P.kind==='st'){S.size=Math.min(20,Math.round((S.stitch+2*S.hitoInset)*4)/4);renderPanel();changed();msg('Rutestørrelsen er satt slik at stingene blir '+fmt(S.stitch)+' mm.');return}
- const s0=S.size,cands=[];for(let x=Math.max(1,s0*.8);x<=Math.min(20,s0*1.2)+1e-9;x+=.25)cands.push(Math.round(x*4)/4);let best=s0,bs=Infinity;msg('Prøver '+cands.length+' rutestørrelser …');
+async function tune(){const P=PAT[S.pattern];if(P.kind==='st'){S.size=Math.min(40,Math.round((S.stitch+2*S.hitoInset)*4)/4);renderPanel();changed();msg('Rutestørrelsen er satt slik at stingene blir '+fmt(S.stitch)+' mm.');return}
+ const s0=S.size,cands=[];for(let x=Math.max(1,s0*.8);x<=Math.min(40,s0*1.2)+1e-9;x+=.25)cands.push(Math.round(x*4)/4);let best=s0,bs=Infinity;msg('Prøver '+cands.length+' rutestørrelser …');
  for(const c of cands){S.size=c;const m=build();const sc=m.score+m.cr+m.tc*.05+Math.abs(c-s0)/s0*.02;if(sc<bs){bs=sc;best=c}await new Promise(r=>setTimeout(r,0))}
  S.size=best;renderPanel();changed();msg(best===s0?'Rutestørrelsen '+fmt(s0,2)+' mm gir allerede jevnest sting.':'Rutestørrelsen er endret fra '+fmt(s0,2)+' til '+fmt(best,2)+' mm. Bruk «Angre» for å gå tilbake.')}
 function patDefaults(id){const p=PAT[id];S.pattern=id;S.warpV=2;S.size=p.size;S.rot=p.rot;S.offX=0;S.offY=0;S.stretch=100;S.jitter=0;if(p.cnt)S.count=p.cnt[3];if(p.vars)p.vars.forEach((v,i)=>{S['v'+(i+1)]=v[4]});if(id==='higaki'){S.v1=isH()?0:1;S.v2=isH()?0:10}if(p.hd&&isH())for(const k in p.hd)S[k]=p.hd[k]}
