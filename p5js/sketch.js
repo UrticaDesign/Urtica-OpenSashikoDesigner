@@ -800,10 +800,97 @@ function regen(){const t=performance.now();let N;try{N=build()}catch(err){consol
  renderSewTips();
  $('#stats').textContent=tr(isH()&&!asLines()?`${fmt(M.n,0)} sting · tråd ca. ${fmt(M.thread,1)} m`:`${fmt(M.n,0)} linjer · ${fmt(M.line/1000,1)} m`);paint()}
 let tm=0,hist=[],hi=-1,htm=0;
-function changed(){clearTimeout(tm);const since=performance.now()-lastRun;tm=setTimeout(()=>{requestAnimationFrame(()=>{regen()})},since>150?0:60);try{localStorage.setItem('sashiko-gen-v1',JSON.stringify(S))}catch(e){}clearTimeout(htm);htm=setTimeout(pushHist,400)}
+function changed(){linkEdited();clearTimeout(tm);const since=performance.now()-lastRun;tm=setTimeout(()=>{requestAnimationFrame(()=>{regen()})},since>150?0:60);try{localStorage.setItem('sashiko-gen-v1',JSON.stringify(S))}catch(e){}clearTimeout(htm);htm=setTimeout(pushHist,400)}
 function pushHist(){const s=JSON.stringify(S);if(hist[hi]===s)return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1}
-function restore(s){S={...DEF};merge(JSON.parse(s));renderPanel();sizeStage();regen();try{localStorage.setItem('sashiko-gen-v1',JSON.stringify(S))}catch(e){}}
+function restore(s){linkEdited();S={...DEF};merge(JSON.parse(s));renderPanel();sizeStage();regen();try{localStorage.setItem('sashiko-gen-v1',JSON.stringify(S))}catch(e){}}
 function msg(t){$('#msg').textContent=tr(t)}
+
+/* ---------- delingslenke ----------
+   Innstillingene pakkes som bits og skrives med 0-9A-Za-z etter # i adressen. Siden på claude.ai slipper
+   bare gjennom 128 tegn etter #, derfor lagres bare det som avviker fra startverdiene under.
+   LNK er formatet i lenker som allerede er delt: nye felt legges til SIST, og rekkefølge, startverdier,
+   grenser og lister endres aldri (bruk ny versjon, «d2-», om det trengs). */
+const LINK_URL='https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY#',LINK_MAX=128;
+const LPAT=["asanoha", "kikko", "kagome", "shippo", "seigaiha", "yabane", "higaki", "hishi", "uroko", "koshi", "masu", "yamagata", "tatewaku", "hito", "hitoRnd", "hitoWord", "hitoIso", "sqAsa", "waves", "echo", "truchet", "maze", "spiral", "overlay", "warp", "rosette", "bands", "stars", "laby", "claby", "web", "sayagata", "bishamon", "amime", "matsukawa", "hanabishi", "nowaki", "fundo", "igeta", "kaki", "juji", "komezashi", "ajiro", "inazuma", "nanako", "kakushippo", "futaebishi", "yarai", "tsunagibishi", "hana", "sakura", "kikkoHana", "kawariHana", "koru", "mandala", "voronoi", "flow", "textfill"];
+const LNK=[
+ ['pattern','e','asanoha',LPAT],['purpose','e','hand',['hand','digital','plotter']],['view','e','template',['template','fabric','paper']],
+ ['format','e','200',['140','200','200x360','A5','A4','A3']],['orient','e','p',['p','l']],['shape','e','rect',["rect", "rectWH", "square", "circle", "ellipse", "hex", "oct", "pent", "tri", "diamond", "oval", "poly", "star", "heart", "half", "quarter", "ring", "arch", "drop", "leaf", "cloud", "cross", "custom"]],
+ ['frameLines','e','1',['0','1','2','3']],['frameCorner','e','sep',['sep','diag','spiral']],['cornerMode','e','stitch',['stitch','gap']],
+ ['tmpl','e','stitches',['stitches','lines']],['ratio','e','2:1',['2:1','3:2']],['spokeMode','e','count',['count','dist']],
+ ['colorMode','e','alt',['alt','dir','zone','stripe','mix','rand','part']],['harmony','e','free',['free','compl','split','analog','triad','tetrad','square','mono','grey']],
+ ['plotMode','e','stitches',['stitches','lines']],['inkMode','e','B',['A','B']],
+ ['joinFrame','b',true],['greyLine','b',true],['rotTogether','b',false],['sashikoRules','b',true],['trim','b',true],['optimize','b',true],['outline','b',false],['colorPages','b',true],
+ ['size','n',13.25,0,20,.25],['v1','n',0,-1000,1000,1],['v2','n',0,-1000,1000,1],['v3','n',0,-1000,1000,1],['v4','n',0,-1000,1000,1],['v5','n',0,-1000,1000,1],['v6','n',0,-1000,1000,1],['v7','n',0,-1000,1000,1],['v8','n',0,-1000,1000,1],
+ ['count','n',4,1,60,1],['amp','n',4,0,30,.5],['wave','n',40,8,150,1],['phase','n',30,0,180,1],['jitter','n',0,0,500,1],['seed','n',7,1,9999,1],['warpV','n',2,1,2,1],['hitoInset','n',.4,0,1.5,.05],
+ ['stretch','n',100,50,200,1],['rot','n',0,0,360,1],['offX','n',0,-210,210,.5],['offY','n',0,-210,210,.5],['webCenter','n',12,2,80,.5],['spokeDist','n',15,5,60,.5],
+ ['tfAng','n',0,0,180,1],['tfInset','n',0,0,15,.5],['tfStitch','n',100,50,200,5],['tfJit','n',0,0,100,1],
+ ['stitch','n',4,1.5,12,.1],['gap','n',2,.5,8,.1],['nodeDist','n',1,.3,3,.1],['minStitch','n',1.2,.5,4,.1],['stW','n',.6,.2,2,.05],['handJit','n',0,0,100,1],['handSeed','n',1,1,9999,1],['skein','n',20,5,100,5],
+ ['inkLen','n',2.5,1,6,.1],['bean','n',1,0,2,1],['penW','n',.35,.1,1.5,.05],['threadW','n',.8,.2,2,.05],['minLift','n',60,0,100,5],['plotPct','n',100,10,100,1],['plotDash','n',6,1,30,.5],
+ ['rectW','n',160,10,420,.5],['rectH','n',100,10,420,.5],['polyN','n',7,3,12,1],['starN','n',5,3,12,1],['starInner','n',45,15,90,1],['ringIn','n',50,15,85,1],['archAng','n',180,60,300,1],['scN','n',8,3,16,1],['scDepth','n',25,5,50,1],['crossW','n',36,10,80,1],
+ ['ovalEgg','n',0,0,100,1],['heartNotch','n',50,0,100,1],['heartLen','n',50,0,100,1],['heartFull','n',50,0,100,1],['heartRound','n',6,0,100,1],['heartSkew','n',0,-60,60,1],
+ ['shapeScale','n',100,30,100,.5],['shapeRot','n',0,0,360,1],['cornerR','n',0,0,110,.5],['margin','n',8,0,40,.5],['frameSpacing','n',4,2,15,.5],['framePad','n',6,0,25,.5],
+ ['nColors','n',1,1,6,1],['colorBand','n',15,2,100,.5],['colorAng','n',0,0,180,1],['colorSeed','n',1,1,9999,1],['hSpread','n',100,25,200,1],
+ ['hd2','n',0,-180,180,.1],['hd3','n',0,-180,180,.1],['hd4','n',0,-180,180,.1],['hd5','n',0,-180,180,.1],['hd6','n',0,-180,180,.1],['hs2','n',-1,-1,1,.01],['hs3','n',-1,-1,1,.01],['hs4','n',-1,-1,1,.01],['hs5','n',-1,-1,1,.01],['hs6','n',-1,-1,1,.01],
+ ['thread','c','#f1ece1'],['fabric','c','#1f2b4d'],['frameColor','c','#f1ece1'],['c2','c','#c8402a'],['c3','c','#7fa7d6'],['c4','c','#d9a93b'],['c5','c','#6e9c6a'],['c6','c','#9b6fb0'],
+ ['word','s','sashiko'],['text','s','Sashiko']];
+const L62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',lBits=n=>Math.max(1,Math.ceil(Math.log2(n))),lSteps=f=>Math.round((f[4]-f[3])/f[5])+1,lVal=(f,i)=>+(f[3]+i*f[5]).toFixed(4),lNear=(a,b)=>Math.abs(a-b)<1e-9;
+const lSum=b=>{let h=2166136261;for(let i=0;i<b.length;i++)h=Math.imul(h^b.charCodeAt(i),16777619);h^=h>>>15;return(h>>>0)%4096};
+/* pakk innstillingene s; gir null hvis noe ikke lar seg uttrykke i formatet */
+function linkPack(s){let mask='',body='';const n2=(v,n)=>v.toString(2).padStart(n,'0');
+ for(const f of LNK){const[k,t,d]=f,v=s[k];if(v===d){mask+='0';continue}mask+='1';
+  if(t==='e'){const i=f[3].indexOf(v);if(i<0)return null;body+=n2(i,7)}
+  else if(t==='c'){if(!/^#[0-9a-fA-F]{6}$/.test(v))return null;body+=k!=='thread'&&v===s.thread?'1':'0'+n2(parseInt(v.slice(1),16),24)}
+  else if(t==='n'){if(!Number.isFinite(v))return null;const i=Math.round((v-f[3])/f[5]);
+   if(i>=0&&i<lSteps(f)&&lVal(f,i)===v)body+='0'+n2(i,lBits(lSteps(f)));
+   else{const dv=new DataView(new ArrayBuffer(8)),c=Math.round(v*100);if(c/100===v&&Math.abs(c)<131072)body+='10'+n2(c+131072,18);else{dv.setFloat64(0,v);body+='11'+n2(dv.getUint32(0),32)+n2(dv.getUint32(4),32)}}}
+  else if(t==='s'){const b=new TextEncoder().encode(v);if(b.length>127)return null;body+=n2(b.length,7);for(const x of b)body+=n2(x,8)}}
+ const on=[...mask].flatMap((c,i)=>c==='1'?[i]:[]),list=n2(on.length,6)+on.map(i=>n2(i,7)).join('');
+ const bits=(on.length<64&&list.length<8+mask.length?'0'+list:'1'+n2(LNK.length,8)+mask)+body;
+ let x=BigInt('0b1'+bits+n2(lSum(bits),12)),o='';while(x>0n){o=L62[Number(x%62n)]+o;x/=62n}return'd1-'+o}
+/* les en lenke. Innholdet kommer fra andre: bare kjente felt slipper inn, og hver verdi holdes innenfor grensene i LNK */
+function linkRead(h){const m=/^d1-([0-9A-Za-z]{3,125})$/.exec(h);if(!m)return null;let x=0n;for(const c of m[1])x=x*62n+BigInt(L62.indexOf(c));
+ const all=x.toString(2).slice(1);if(all.length<13)return null;const b=all.slice(0,-12);if(parseInt(all.slice(-12),2)!==lSum(b))return null;
+ let p=0,bad=false;const g=n=>{if(p+n>b.length){bad=true;return 0}const v=parseInt(b.slice(p,p+n),2);p+=n;return v},on=new Set();
+ if(g(1)){const n=g(8);if(n>LNK.length)return null;for(let i=0;i<n;i++)if(g(1))on.add(i)}else{const n=g(6);for(let i=0;i<n;i++)on.add(g(7))}
+ const o={};for(let i=0;i<LNK.length;i++)o[LNK[i][0]]=LNK[i][2];if([...on].some(i=>i>=LNK.length))return null;
+ for(const i of [...on].sort((a,c)=>a-c)){const f=LNK[i],[k,t]=f;
+  if(t==='b')o[k]=!f[2];
+  else if(t==='e'){const v=f[3][g(7)];if(v===undefined)return null;o[k]=v}
+  else if(t==='c')o[k]=g(1)?null:'#'+g(24).toString(16).padStart(6,'0');
+  else if(t==='n'){let v;if(!g(1))v=lVal(f,g(lBits(lSteps(f))));else if(!g(1))v=(g(18)-131072)/100;else{const dv=new DataView(new ArrayBuffer(8));dv.setUint32(0,g(32));dv.setUint32(4,g(32));v=dv.getFloat64(0)}
+   if(!Number.isFinite(v))return null;o[k]=Math.min(f[4],Math.max(f[3],v))}
+  else{const n=g(7),u=new Uint8Array(n);for(let j=0;j<n;j++)u[j]=g(8);o[k]=new TextDecoder().decode(u).replace(/[\p{C}\p{Zl}\p{Zp}\ufffd]/gu,'').slice(0,40)}
+  if(bad)return null}
+ if(bad||p!==b.length)return null;
+ for(const f of LNK)if(f[1]==='c'&&o[f[0]]===null)o[f[0]]=o.thread;
+ if(!PAT[o.pattern])return null;return o}
+/* legg innstillinger fra en lenke inn i S */
+function linkApply(o){S={...DEF};merge(o);if(!S.sashikoRules||PAT[S.pattern].kind==='st')S.gap=o.gap;const c=PAT[S.pattern].cnt;if(c)S.count=Math.min(c[2],Math.max(c[1],Math.round(S.count)));if(S.purpose!=='hand'&&S.view==='template')S.view='paper'}
+/* felt som ikke påvirker designet slik det er nå; tas bare bort når lenken ellers blir for lang */
+function linkTrim(){const o={...S},off=(...k)=>k.forEach(x=>{const f=LNK.find(f=>f[0]===x);if(f)o[x]=f[2]}),P=PAT[S.pattern];
+ if(!P.word)off('word');if(S.pattern!=='textfill')off('text','tfAng','tfInset','tfStitch','tfJit');
+ for(let n=(P.vars||[]).length+1;n<=8;n++)off('v'+n);if(!P.cnt)off('count');if(!P.wave)off('amp','wave','phase');if(S.pattern!=='web')off('webCenter','spokeMode','spokeDist');
+ const sh=S.shape,use=(l,...k)=>{if(!l.includes(sh))off(...k)};use(FREE_SH,'rectW','rectH');use(['poly'],'polyN');use(['star'],'starN','starInner');use(['ring','arch'],'ringIn');use(['arch'],'archAng');use(['cloud'],'scN','scDepth');use(['cross'],'crossW');use(['oval'],'ovalEgg');use(['heart'],'heartNotch','heartLen','heartFull','heartRound','heartSkew');use(RND_SH,'cornerR');if(FREE_SH.includes(sh))off('shapeScale');
+ for(let n=NC()+1;n<=6;n++)off('c'+n,'hd'+n,'hs'+n);if(NC()<2)off('colorMode','harmony','hSpread','colorBand','colorAng','colorSeed','colorPages');if(S.harmony==='free')for(let n=2;n<=6;n++)off('hd'+n,'hs'+n);
+ if(!isH())off('stW','handJit','handSeed','skein');if(!isD())off('inkLen','bean','trim','threadW');if(!isP())off('penW','minLift','plotPct','plotDash','outline');return o}
+let SHARE='';
+function shareLink(){if(S.shape==='custom')return{err:'En form fra din egen SVG-fil får ikke plass i en lenke. Bruk «Lagre innstillinger» og send filen.'};
+ for(const o of[{...S},linkTrim()]){if(o.view!=='fabric')o.view='template';const h=linkPack(o);const q=h&&linkRead(h);if(q&&LNK.some(f=>q[f[0]]!==o[f[0]]))return{err:'En verdi er utenfor grensene i panelet. Juster den og prøv igjen.'};if(q&&h.length<=LINK_MAX)return{url:LINK_URL+h}}
+ return{err:'Designet har for mange innstillinger til en lenke. Bruk «Lagre innstillinger» og send filen.'}}
+const shareBox=()=>SHARE?`<label class="row"><span>${tr('Delingslenke')}</span><input type="text" id="sharelink" readonly value="${esc(SHARE)}"></label>`:'';
+function shareClear(){if(!SHARE)return;SHARE='';const b=$('#sharebox');if(b)b.innerHTML=''}
+async function share(){const r=shareLink();if(r.err){shareClear();shareMsg(r.err);return}
+ SHARE=r.url;const b=$('#sharebox');if(b)b.innerHTML=shareBox();const i=$('#sharelink');if(i)i.addEventListener('focus',()=>i.select());
+ try{await navigator.clipboard.writeText(r.url);shareMsg('Lenken er kopiert. Lim den inn i en melding eller e-post.')}catch(e){if(i){i.focus();i.select()}shareMsg('Kopier lenken i feltet.')}}
+function shareMsg(t){msg(t);const n=$('#sharemsg');if(n)n.textContent=tr(t)}
+/* åpne design fra lenken i adressen */
+let LFROM='';
+function linkEdited(){shareClear();if(LFROM){try{sessionStorage.setItem('sashiko-link',LFROM)}catch(e){}}}
+function linkHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}return/^d\d+-/.test(h)?h:''}
+function linkOpen(h){const o=linkRead(h);if(!o){msg('Lenken er ufullstendig eller laget i en nyere versjon. Be om å få den tilsendt på nytt.');return false}linkApply(o);LFROM=h;return true}
+const LINK_OK='Designet er åpnet fra en delingslenke. Trykk «Angre» for å få tilbake ditt eget.';
+function linkStart(){const h=linkHash();let seen='';try{seen=sessionStorage.getItem('sashiko-link')||''}catch(e){}if(!h||h===seen)return;pushHist();if(linkOpen(h)){renderPanel();pushHist();setTimeout(()=>msg(LINK_OK),0)}}
+addEventListener('hashchange',()=>{const h=linkHash();if(!h||h===LFROM)return;clearTimeout(htm);pushHist();if(linkOpen(h)){Z.z=1;Z.px=Z.py=0;shareClear();renderPanel();sizeStage();regen();pushHist();msg(LINK_OK)}});
 
 /* ---------- kontrollpanel ---------- */
 const val=x=>typeof x==='function'?x():x;
@@ -950,7 +1037,7 @@ function ctl0(c){if(c.when&&!c.when())return'';const l=tr(val(c.l)),v=c.get?c.ge
  if(c.t==='sub')return`<h3 class="sub">${l}</h3>`;
  if(c.t==='tune')return PAT[S.pattern].kind==='loop'?'':`<button class="btn" style="width:100%;margin:6px 0" type="button" data-act="tune">${tr('Finn rutestørrelse med jevnest sting')}</button>`;
  if(c.t==='exp')return`<div class="exp">${isH()?B('pdf','PDF-mal 1:1',1)+B('sheet','PDF med innstillinger',1)+B('png','PNG av malen')+B('sim','Simulator'):isD()?B('svgInk','SVG for Ink/Stitch',1)+B('sheet','PDF med innstillinger',1)+B('png','PNG av broderiet')+B('sim','Simulator'):B('svgPlot','SVG for penplotter',1)+B('copy','Kopier SVG')+B('pdf','PDF 1:1')+B('sheet','PDF med innstillinger')+B('png','PNG')+B('sim','Simulator')}</div>`;
- if(c.t==='exp2')return`<div class="exp">${B('json','Lagre innstillinger')+B('load','Hent innstillinger')+B('reset','Tilbakestill')}</div>`;
+ if(c.t==='exp2')return`<h3 class="sub">${tr('Del designet')}</h3>${B('share','Kopier delingslenke')}<small class="hint" id="sharehint">${esc(tr('Den som åpner lenken, får akkurat samme design. Vises ikke designet, åpne lenken i nettleseren og ikke i en app.'))}</small><p class="note" id="sharemsg" role="status"></p><div id="sharebox">${shareBox()}</div><div class="exp">${B('json','Lagre innstillinger')+B('load','Hent innstillinger')+B('reset','Tilbakestill')}</div>`;
  if(c.t==='sel')return`<label class="row"><span>${l}</span><select data-k="${c.k}">${val(c.o).map(([a,b])=>`<option value="${a}"${String(v)===String(a)?' selected':''}>${esc(tr(b))}</option>`).join('')}</select></label>`;
  if(c.t==='chk')return`<label class="row chk"><input type="checkbox" data-k="${c.k}"${v?' checked':''}><span>${l}</span></label>`;
  if(c.t==='col')return`<label class="row"><span>${l}</span><input type="color" data-k="${c.k}" value="${esc(v)}"></label>`;
@@ -1373,7 +1460,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='sheet')await save(fname('pdf','-oversikt'),new Blob([pdfSheet()],{type:'application/pdf'}),'application/pdf');
  else if(a==='pdf')await save(fname('pdf'),new Blob([pdfOut()],{type:'application/pdf'}),'application/pdf');
  else if(a==='json')await save(fname('json','-innstillinger'),JSON.stringify({app:'sashiko-generator',versjon:1,innstillinger:S},null,2),'application/json');
- else if(a==='load')$('#file').click();else if(a==='svgload')$('#svgfile').click();
+ else if(a==='share')await share();else if(a==='load')$('#file').click();else if(a==='svgload')$('#svgfile').click();
  else if(a==='copy'){try{await navigator.clipboard.writeText(svgPlot().svg);msg('Plotter-SVG er kopiert. Lim den inn i en tekstfil og lagre som .svg.')}catch(err){msg('Kopiering ble ikke tillatt her.')}}});
 $('#svgfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const Q=svgOutline(await f.text());if(!Q)throw 0;S.customPts=JSON.stringify(Q.pts);S.customName=f.name.replace(/[<>&"]/g,'');S.shape='custom';const[W0,H0]=dims(),k=Math.min(W0*.85/Q.ar,H0*.85);S.rectH=Math.round(k);S.rectW=Math.round(k*Q.ar);renderPanel();sizeStage();changed();msg(tr('Formen er hentet fra')+' '+f.name)}catch(err){msg(tr('Fant ingen lukket form i SVG-filen.'))}e.target.value=''});
 function svgOutline(txt){const doc=new DOMParser().parseFromString(txt,'image/svg+xml'),root=doc.documentElement;if(!root||root.nodeName.toLowerCase()!=='svg')return null;
@@ -1393,7 +1480,7 @@ function svgOutline(txt){const doc=new DOMParser().parseFromString(txt,'image/sv
  return o.length>=3?{pts:o.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]),ar:w/h}:null}
 $('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());merge(j.innstillinger||j);renderPanel();sizeStage();changed();msg('Innstillinger hentet fra '+f.name)}catch(err){msg('Fant ikke gyldige innstillinger i filen.')}e.target.value=''});
 
-applyStatic();renderGuide();placeRules();renderPanel();pushHist();initCanvas();
+applyStatic();renderGuide();placeRules();renderPanel();linkStart();pushHist();initCanvas();
 try{document.fonts&&document.fonts.ready.then(()=>{TXC=null;if(S.pattern==='textfill')regen()})}catch(e){}
-window.__sashiko={dbg:()=>({PAT,S,patDefaults,build}),crop:(x,y,w,k)=>{const c=document.createElement("canvas");c.width=w*k;c.height=w*k;const g=c.getContext("2d");renderTo(g,k,-x*k,-y*k,{look:look(),probs:S.problems&&!asLines()});return c.toDataURL()},build:()=>build(),S:()=>S,set:o=>{merge(o);renderPanel();sizeStage();regen()},svgPlot,svgInk,pdfOut,pdfSheet,guidePdf:l=>{gLang=l;return guidePdf()}};
+window.__sashiko={share:shareLink,linkRead,linkPack,dbg:()=>({PAT,S,patDefaults,build}),crop:(x,y,w,k)=>{const c=document.createElement("canvas");c.width=w*k;c.height=w*k;const g=c.getContext("2d");renderTo(g,k,-x*k,-y*k,{look:look(),probs:S.problems&&!asLines()});return c.toDataURL()},build:()=>build(),S:()=>S,set:o=>{merge(o);renderPanel();sizeStage();regen()},svgPlot,svgInk,pdfOut,pdfSheet,guidePdf:l=>{gLang=l;return guidePdf()}};
 }
