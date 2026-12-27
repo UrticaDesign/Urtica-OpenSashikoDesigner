@@ -1142,6 +1142,16 @@ function svgPlot(){const[W,H]=dims(),LC=layersC(),pat=LC.pat,fr=LC.fr,sty=col=>`
  if(fr.length)o+=layer('ramme',`${NC()<2?2:LC.groups.length+1} Ramme`,st,fr.map(pc=>`<path d="${d(pc)}"/>`).join('\n'));
  let up=0,c=[0,0];for(const pc of pat.concat(fr)){if(asLines()&&!pc.fixed){const p=pc.pts;up+=Math.hypot(p[0][0]-c[0],p[0][1]-c[1]);c=pc.closed?p[0]:p.at(-1)}else for(const s of pc.st){up+=Math.hypot(s[0][0]-c[0],s[0][1]-c[1]);c=s.at(-1)}}
  return{svg:o+'</svg>\n',up}}
+/* Håndsøm: samme tegning som PDF-malen, i mm og uten sideinndeling. */
+function svgHand(){sewSettle();const[W,H]=dims(),LC=layersC(),ln=S.tmpl==='lines',sty=(c,w)=>`fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round`,w=ln?.35:S.stW,
+  full=pc=>pc.fixed?(ln?pc.st:stRuns(pc.st)).map(dPts).join(' '):dPts(pc.pts)+(pc.closed?' Z':''),d=pc=>ln?full(pc):pc.st.map(s=>dPts(hst(s))).join(' '),
+  P=(L,f)=>L.map(f).filter(Boolean).map(q=>`<path d="${q}"/>`).join('\n');
+ let o=head(W,H,'Sashiko – '+tr(PAT[S.pattern].n));
+ if(TM()==='both')o+=layer('linjer','0 Linjer',sty('#c2c2c2',.3),P(LC.pat.concat(LC.fr),full));
+ if(NC()<2)o+=layer('monster','1 Mønster',sty('#111111',w),P(LC.pat,d));
+ else LC.groups.forEach(([c,L],i)=>{o+=layer('monster-farge-'+(c+1),`${i+1} Mønster – farge ${c+1}`,sty(onPaper(COLS()[c]),w),P(L,d))});
+ if(LC.fr.length)o+=layer('ramme',`${NC()<2?2:LC.groups.length+1} Ramme`,sty('#111111',w),P(LC.fr,d));
+ return{svg:o+'</svg>\n'}}
 function svgInk(){const[W,H]=dims(),LC=layersC(),pat=LC.pat,fr=LC.fr;
  const d=pc=>pc.fixed?pc.st.map(dPts).join(' '):dPts(pc.pts)+(pc.closed?' Z':'');
  const attr=`inkstitch:running_stitch_length_mm="${S.inkLen}" inkstitch:bean_stitch_repeats="${S.bean}"${S.trim?' inkstitch:trim_after="true"':''}`;
@@ -1466,7 +1476,7 @@ async function save(name,data,mime){msg('Lager '+name+' …');const DL=await Pro
 const slug=t=>String(t).toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'o').replace(/å/g,'a').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const fname=(ext,suf='')=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),[W,H]=dims();return`sashiko-${{hand:'haandsom',digital:'broderisymaskin',plotter:'penplotter'}[S.purpose]}-${slug(PAT[S.pattern].n)}-${W}x${H}mm-${designId()}-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}${suf}.${ext}`};
 
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;let a=b.dataset.act;if(a==='svg')a=isH()?'svgHand':isD()?'svgInk':'svgPlot';
  if(a==='zin')zoom(1.5);else if(a==='zout')zoom(1/1.5);else if(a==='fit'){Z.z=1;Z.px=Z.py=0;zoom(1)}
  else if(a==='undo'){if(hi>0){hi--;restore(hist[hi])}}else if(a==='redo'){if(hi<hist.length-1){hi++;restore(hist[hi])}}
  else if(a==='sim')simOpen();else if(a==='simclose')simClose();else if(a==='simplay')simPlay(!(SIM&&SIM.play));else if(a==='simprev')simStep(-1);else if(a==='simnext')simStep(1);
@@ -1482,6 +1492,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='wsel'){wSel=+b.dataset.i||0;drawWheel()}
  else if(a==='seed'){S.seed=1+Math.floor(Math.random()*9999);renderPanel();changed()}else if(a==='hseed'){S.handSeed=1+Math.floor(Math.random()*9999);if(!S.handJit)S.handJit=30;renderPanel();changed()}
  else if(a==='reset'){S={...DEF};renderPanel();sizeStage();changed();msg('Innstillingene er tilbakestilt. Bruk «Angre» for å gå tilbake.')}
+ else if(a==='svgHand')await save(fname('svg'),svgHand().svg,'image/svg+xml');
  else if(a==='svgPlot'){const r=svgPlot();await save(fname('svg'),r.svg,'image/svg+xml');msg($('#msg').textContent+` · pennløft-strekning ${fmt(r.up/1000,2)} m`)}
  else if(a==='svgInk'){const r=svgInk();await save(fname('svg','-inkstitch'),r.svg,'image/svg+xml');msg($('#msg').textContent+` · ${fmt(r.n,0)} linjer`)}
  else if(a==='png'){const r=await pngOut();await save(fname('png'),r.b,'image/png');if(r.note)msg($('#msg').textContent+r.note)}
@@ -1511,5 +1522,5 @@ $('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)r
 
 applyStatic();renderGuide();placeRules();renderPanel();linkStart();pushHist();initCanvas();
 try{document.fonts&&document.fonts.ready.then(()=>{TXC=null;if(S.pattern==='textfill')regen()})}catch(e){}
-window.__sashiko={share:shareLink,linkRead,linkPack,dbg:()=>({PAT,S,patDefaults,build}),crop:(x,y,w,k)=>{const c=document.createElement("canvas");c.width=w*k;c.height=w*k;const g=c.getContext("2d");renderTo(g,k,-x*k,-y*k,{look:look(),probs:S.problems&&!asLines()});return c.toDataURL()},build:()=>build(),S:()=>S,set:o=>{merge(o);renderPanel();sizeStage();regen()},svgPlot,svgInk,pdfOut,pdfSheet,guidePdf:l=>{gLang=l;return guidePdf()}};
+window.__sashiko={share:shareLink,linkRead,linkPack,dbg:()=>({PAT,S,patDefaults,build}),crop:(x,y,w,k)=>{const c=document.createElement("canvas");c.width=w*k;c.height=w*k;const g=c.getContext("2d");renderTo(g,k,-x*k,-y*k,{look:look(),probs:S.problems&&!asLines()});return c.toDataURL()},build:()=>build(),S:()=>S,set:o=>{merge(o);renderPanel();sizeStage();regen()},svgPlot,svgInk,svgHand,pdfOut,pdfSheet,guidePdf:l=>{gLang=l;return guidePdf()}};
 }

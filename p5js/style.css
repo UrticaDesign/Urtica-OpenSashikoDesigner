@@ -19,13 +19,15 @@ header .stitch{height:3px;margin-top:16px;background:repeating-linear-gradient(9
 main{max-width:1400px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){main{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;align-items:start}#step1{grid-column:1;grid-row:1}.left{grid-column:1;grid-row:2}#panel{grid-column:2;grid-row:1/span 2;align-self:start}.left{position:sticky;top:12px;align-self:start}}
 @media(max-width:959px){.left{position:sticky;top:0;z-index:5;background:var(--bg);margin:-16px -16px 0;padding:10px 16px 8px;box-shadow:0 6px 10px -8px rgba(0,0,0,.35)}
+ .left .dl{margin-bottom:8px}#dllab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dl .btn{flex:1 1 auto;min-height:40px;padding:0 10px}
  .left .bar{flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:2px}.left .bar button{flex:none;min-height:40px;padding:0 12px}.left .bar .sp{display:none}#stats{flex:none;white-space:nowrap;padding-right:8px}
  #msg{font-size:13px;margin-top:4px;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 #stage{width:100%;height:420px;background:var(--stage);border-radius:6px;overflow:hidden;position:relative}
 #stage canvas{display:block}
+.dl{display:flex;gap:8px;align-items:center;margin-bottom:10px}#dllab{font-weight:700;margin-right:4px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .bar button,.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:6px;cursor:pointer}
-.bar button:hover,.btn:hover{border-color:var(--ink)}
+.dl .btn{font-weight:700}.bar button:hover,.btn:hover{border-color:var(--ink)}
 .bar .sp{flex:1}
 .bar .rnd{background:var(--ai);color:var(--kinari);border-color:var(--ai);font-weight:700}
 #stats{font-size:14px;color:var(--muted)}
