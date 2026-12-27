@@ -1055,7 +1055,7 @@ function ctl0(c){if(c.when&&!c.when())return'';const l=tr(val(c.l)),v=c.get?c.ge
  return`<div class="row"><label for="r-${c.k}">${l}</label><div class="pair"><input id="r-${c.k}" type="range" data-k="${c.k}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input type="number" data-k="${c.k}" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${esc(l)}" inputmode="decimal"><em>${val(c.u)||''}</em>${c.btn?`<button type="button" data-act="${c.btn}">${tr('Ny')}</button>`:''}</div></div>`}
 function renderPanel(){const pn=$('#panel');pn.querySelectorAll('details').forEach(d=>d.open?openSet.add(d.dataset.g):openSet.delete(d.dataset.g));
  const md=MODES.find(m=>m[0]===S.purpose)||MODES[0];
- $('#step1').innerHTML=`<section class="step0"><h2><b>1</b> ${tr('Hva vil du lage?')}</h2><div class="mode" role="group" aria-label="Hva vil du lage?">${MODES.map(([id,t])=>`<button type="button" data-act="mode" data-v="${id}" aria-pressed="${S.purpose===id}">${tr(t)}</button>`).join('')}</div><p class="note mnote">${tr(md[2])}</p><small class="hint">${esc(hl('step1'))}</small></section>`;$('#draghint').textContent=hl('drag');pn.innerHTML=G.filter(g=>!g[3]||g[3]()).map(([id,t,cs],i)=>`<details data-g="${id}"${openSet.has(id)?' open':''}><summary><b>${i+2}</b> ${tr(val(t))}</summary><div class="body">${cs.map(ctl).join('')}</div></details>`).join('');drawWheel()}
+ $('#step1').innerHTML=`<section class="step0"><div class="sxhead"><h2><b>1</b> ${tr('Hva vil du lage?')}</h2>${sxSwitch()}</div><div class="mode" role="group" aria-label="Hva vil du lage?">${MODES.map(([id,t])=>`<button type="button" data-act="mode" data-v="${id}" aria-pressed="${S.purpose===id}">${tr(t)}</button>`).join('')}</div><p class="note mnote">${tr(md[2])}</p><small class="hint">${esc(hl('step1'))}</small></section>`;$('#draghint').textContent=hl('drag');document.body.classList.toggle('simple',SIMPLE);if(SIMPLE){pn.innerHTML=simplePanel();sxThumbs();return}pn.innerHTML=G.filter(g=>!g[3]||g[3]()).map(([id,t,cs],i)=>`<details data-g="${id}"${openSet.has(id)?' open':''}><summary><b>${i+2}</b> ${tr(val(t))}</summary><div class="body">${cs.map(ctl).join('')}</div></details>`).join('');drawWheel()}
 const STRUCT=new Set(['redwork','nColors','colorMode','harmony','sashikoRules','ratio','greyLine','orient','tmpl','view','pattern','format','shape','frameLines','spokeMode','joinFrame']);
 $('#panel').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;let v;
  if(el.type==='checkbox')v=el.checked;else if(el.type==='range'||el.type==='number'){v=parseFloat(el.value);if(isNaN(v))return}else if(typeof DEF[k]==='number'){v=parseFloat(el.value)}else v=el.value;
@@ -1074,6 +1074,40 @@ $('#panel').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)
  if(k==='shape'&&v==='heart'){const[W0,H0]=dims();S.rectW=Math.round(Math.min(W0,H0)*.85);S.rectH=Math.round(Math.min(W0,H0)*.8)}
  if(k==='word'&&S.pattern!=='hitoWord'&&v.trim()){S.pattern='hitoWord';renderPanel();const w=$('#panel [data-k="word"]');if(w){w.focus();w.setSelectionRange(w.value.length,w.value.length)}}
  if(STRUCT.has(k))renderPanel();if(k==='format'||k==='orient'){Z.z=1;Z.px=Z.py=0;sizeStage()}changed()});
+
+/* ---------- enkel modus: ferdige eksempler og få valg ----------
+   Modusen lagres utenfor S, så Design-ID, lagrede design og delingslenker er uendret.
+   Eksemplene er grønne i regelsjekken for alle tre formål, alle fire former og begge størrelser. */
+let SIMPLE=false;try{SIMPLE=localStorage.getItem('sashiko-enkel')==='1'}catch(e){}
+const SX=[['koshi',14,'rect',0],['waves',8,'circle',0],['yamagata',10,'hex',0],['kikko',20,'rect',1],['uroko',18,'circle',1],['kagome',18,'hex',1],['hishi',20,'heart',1],['shippo',18,'circle',2],['asanoha',13.25,'rect',2]];
+const SXL=['Lett','Middels','Mer krevende'],SXS=[['rect','Firkant'],['circle','Sirkel'],['hex','Sekskant'],['heart','Hjerte']],SXF=[['140','Liten: 14 × 14 cm'],['200','Stor: 20 × 20 cm']];
+const SXC=[['#1f2b4d','#f1ece1','Indigo med hvit tråd'],['#f1ece1','#1f2b4d','Hvit med indigo tråd'],['#f1ece1','#a82a1c','Hvit med rød tråd'],['#8f2a20','#f1ece1','Rød med hvit tråd'],['#2f4f43','#f1ece1','Grønn med hvit tråd'],['#2a2d34','#d9a93b','Mørk grå med gul tråd']];
+const SXN={hand:['Skriv ut PDF-en i 100 %, og mål at 50 mm-streken stemmer.','Overfør linjene til stoffet med lysbord, kopipapir eller markeringspenn.','Sy linjene i rekkefølgen som syveiledningen i PDF-en viser.'],digital:['Åpne filen i Inkscape med Ink/Stitch, som lager maskinfilen.','Kontroller i Ink/Stitch-simulatoren, og prøvesy på en stoffrest først.'],plotter:['Åpne filen i programmet som styrer plotteren.','Test gjerne først med en billig penn på papir i samme størrelse.']};
+/* innstillingene i et eksempel; o = det som beholdes fra designet */
+function sxState([id,size],shape,o){const s0=S;S={...DEF,...o,shape};try{patDefaults(id);S.size=size;S.v1=(PAT[id].vars||[[]])[0][4]||0;sxDims();applyRules();return S}finally{S=s0}}
+function sxDims(){if(S.shape==='heart'){const[W,H]=dims();S.rectW=Math.round(W*.85);S.rectH=Math.round(H*.8)}}
+const sxKeep=()=>({purpose:S.purpose,view:S.view,format:['140','200'].includes(S.format)?S.format:DEF.format,fabric:S.fabric,thread:S.thread,frameColor:S.thread});
+const SXK=['pattern','size','rot','count','v1','v2','v3','stretch','jitter','tmpl','shapeScale','shapeRot','frameLines','margin'];
+const sxIs=x=>S.pattern===x[0]&&(o=>SXK.every(k=>S[k]===o[k]))(sxState(x,S.shape,sxKeep()));
+/* små bilder av eksemplene, tegnet av samme kode som forhåndsvisningen */
+const SXP={};let sxT=0;
+function sxThumb(x){const s0=S,m0=M,N=264,c=document.createElement('canvas');c.width=c.height=N;try{S=sxState(x,x[2],{purpose:'hand',format:'140',view:'fabric',greyLine:false,threadW:1.1,stW:1.1});M=build();renderTo(c.getContext('2d'),N/M.W,0,0,{look:'fabric'});SXP[x[0]]=c.toDataURL()}finally{S=s0;M=m0}}
+function sxThumbs(){clearTimeout(sxT);const x=SIMPLE&&SX.find(q=>!(q[0] in SXP));if(!x)return;sxT=setTimeout(()=>{try{sxThumb(x)}catch(e){console.error(e);SXP[x[0]]=''}const i=document.querySelector(`[data-act="sxex"][data-v="${x[0]}"] img`);if(i&&SXP[x[0]])i.src=SXP[x[0]];sxThumbs()},M?0:60)}
+const SXE='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function simplePanel(){let n=1;const card=(t,h)=>`<section class="step0 sx"><h2><b>${++n}</b> ${tr(t)}</h2>${h}</section>`,seg=(act,L,cur,lab)=>`<div class="mode sx${L.length}" role="group" aria-label="${esc(tr(lab))}">${L.map(([v,t])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${esc(tr(t))}</button>`).join('')}</div>`;
+ return card('Velg et eksempel',`<div class="sxg">${SX.map(x=>`<button type="button" data-act="sxex" data-v="${x[0]}" aria-pressed="${sxIs(x)}"><img src="${SXP[x[0]]||SXE}" alt=""><span>${esc(tr(PAT[x[0]].n))}</span>${isH()?`<small>${tr(SXL[x[3]])}</small>`:''}</button>`).join('')}</div>`)
+ +card('Form og størrelse',seg('sxshape',SXS,S.shape,'Form')+seg('sxsize',SXF,S.format,'Størrelse'))
+ +(isP()?'':card('Farger',`<div class="sxc">${SXC.map(([f,t,l],i)=>`<button type="button" data-act="sxcol" data-v="${i}" aria-pressed="${NC()<2&&S.fabric===f&&S.thread===t}" aria-label="${esc(tr(l))}" title="${esc(tr(l))}" style="background:${f};color:${t}"><i></i></button>`).join('')}</div>`+seg('sxview',isH()?[['template','Mal på papir'],['fabric','Ferdig sydd på stoff']]:[['paper','Svarte streker på hvitt'],['fabric','Stoff og tråd']],S.view,'Forhåndsvisning')))
+ +card('Last ned',`<button type="button" class="btn sxdl" data-act="${isH()?'pdf':isD()?'svgInk':'svgPlot'}">${tr(isH()?'PDF-mal 1:1':isD()?'SVG for Ink/Stitch':'SVG for penplotter')}</button><ol class="sxn">${SXN[S.purpose].map(t=>`<li>${esc(tr(t))}</li>`).join('')}</ol><p class="note">${tr('Vil du endre mer? Designet blir med når du viser alle valg.')}</p><button type="button" class="btn" data-act="sxmode" data-v="0">${tr('Vis alle valg')}</button>`)}
+const sxSwitch=()=>`<div class="mode sxsw" role="group" aria-label="${esc(tr('Hvor mange valg vises'))}">${[['1','Enkel modus'],['0','Alle valg']].map(([v,t])=>`<button type="button" data-act="sxmode" data-v="${v}" aria-pressed="${SIMPLE===(v==='1')}">${tr(t)}</button>`).join('')}</div>`;
+function simpleAct(a,b){const v=b.dataset.v,redo=()=>{renderPanel();const f=document.querySelector(`[data-act="${a}"][data-v="${v}"]`);if(f)f.focus({preventScroll:true})};
+ if(a==='sxmode'){SIMPLE=v==='1';try{localStorage.setItem('sashiko-enkel',v)}catch(e){}const far=b.closest('#panel');redo();sizeStage();paint();if(far)$('#step1').scrollIntoView();return}
+ if(a==='sxex'){const x=SX.find(q=>q[0]===v);if(!x)return;S=sxState(x,x[2],sxKeep())}
+ else if(a==='sxshape'){S.shape=v;sxDims()}
+ else if(a==='sxsize'){const w=dims();S.format=v;const n=dims();if(FREE_SH.includes(S.shape)){S.rectW=Math.max(10,Math.round(S.rectW*n[0]/w[0]));S.rectH=Math.max(10,Math.round(S.rectH*n[1]/w[1]))}}
+ else if(a==='sxcol'){const c=SXC[+v];if(!c)return;S.nColors=1;S.fabric=c[0];S.thread=S.frameColor=c[1];S.view='fabric'}
+ else if(a==='sxview')S.view=v;
+ redo();if(a!=='sxcol'&&a!=='sxview'){Z.z=1;Z.px=Z.py=0;sizeStage()}changed()}
 
 /* fargesirkel */
 let wSel=0,WIMG=null,wDrag=false;
@@ -1533,6 +1567,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='undo'){if(hi>0){hi--;restore(hist[hi])}}else if(a==='redo'){if(hi<hist.length-1){hi++;restore(hist[hi])}}
  else if(a==='sim')simOpen();else if(a==='simclose')simClose();else if(a==='simplay')simPlay(!(SIM&&SIM.play));else if(a==='simprev')simStep(-1);else if(a==='simnext')simStep(1);
  else if(a==='simzin')simZoom(1.5);else if(a==='simfit')simZoom(1e-9);else if(a==='simzout')simZoom(1/1.5);else if(a==='simlay'){if(SIM){simSeek(SIM.units[SIM.lay[+b.dataset.i].u0].t0)}}
+ else if(a.startsWith('sx'))simpleAct(a,b);
  else if(a==='tune')await tune();
  else if(a==='rndTrad'||a==='rndNew')randomPattern(a==='rndTrad');
  else if(a==='variant')randomPattern(false,S.pattern);

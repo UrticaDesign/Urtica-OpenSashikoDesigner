@@ -28,6 +28,8 @@ på en datamaskin. p5.js og skrifttypen er bygget inn, så alt virker uten nett.
 
 ## Funksjoner
 
+- **Enkel modus** for nybegynnere: velg et ferdig eksempel, form, størrelse og farger, og last ned. Designet blir med
+  når du går videre til alle valg.
 - **Tre formål:** håndsøm, broderisymaskin (Ink/Stitch) og penplotter. Du kan bytte underveis uten å miste mønsteret.
 - **Tradisjonelle og nye mønstre**, blant annet asanoha, shippō, seigaiha og hitomezashi. Alle har tilfeldighet og frø,
   og samme frø gir alltid samme mønster.
@@ -81,7 +83,8 @@ Kode og skrift fra andre har egne lisenser:
 
 **Urtica OpenSashikoDesigner** is a browser tool that creates sashiko patterns for hand sewing, embroidery machines
 (Ink/Stitch) and pen plotters, in real millimetres. It exports 1:1 PDF templates with sewing guidance and layered SVG
-files, and a simulator plays back the sewing or drawing order. [Open the generator](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) online, or
+files, and a simulator plays back the sewing or drawing order. A simple mode for beginners starts from ready-made
+examples. [Open the generator](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) online, or
 [download the offline version](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip), unzip it and open the HTML file in a browser on a computer. The [user guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English) is in the wiki.
 The interface is available in Norwegian, Danish, English, Swedish and German.
 
