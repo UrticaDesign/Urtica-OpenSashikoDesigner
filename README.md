@@ -5,6 +5,8 @@ Hele programmet er én HTML-fil.
 
 <a href="https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY"><img src="assets/knapper/apne-nb.png" width="320" alt="Åpne generatoren"></a>
 
+**[Les veiledningen i wikien](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki)** · [English guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English)
+
 ![Seks av mønstrene som generatoren lager](assets/monstre.png)
 
 <picture>
@@ -71,7 +73,7 @@ Kode og skrift fra andre har egne lisenser:
 **Urtica OpenSashikoDesigner** is a browser tool that creates sashiko patterns for hand sewing, embroidery machines
 (Ink/Stitch) and pen plotters, in real millimetres. It exports 1:1 PDF templates with sewing guidance and layered SVG
 files. [Open the generator](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) online, or download [`index.html`](index.html) and open it in a browser (it needs
-internet access to load p5.js).
+internet access to load p5.js). The [user guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English) is in the wiki.
 The interface is available in Norwegian, Danish, English, Swedish and German.
 
 License: [GNU GPL v3.0](LICENSE) © 2026 Urtica design. The patterns you make are yours. The Urtica design logo belongs to
