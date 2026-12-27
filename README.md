@@ -38,7 +38,8 @@ Programmet trenger nett når det åpnes, fordi p5.js hentes fra cdnjs.
 ## Eksport
 
 - **Håndsøm:** PDF-mal i 1:1 med syveiledning og trådforbruk. Skriv ut i 100 % og mål 50 mm-streken.
-- **Broderisymaskin:** SVG til Ink/Stitch i Inkscape, som lager maskinfilen. Prøvesy alltid på en stoffrest først.
+- **Broderisymaskin:** SVG til Ink/Stitch i Inkscape, som lager maskinfilen. Redwork er standard: lange strenger der
+  hver linje sys to ganger. Prøvesy alltid på en stoffrest først.
 - **Penplotter:** SVG i millimeter, ordnet så pennen løftes sjelden.
 
 ## Filer
