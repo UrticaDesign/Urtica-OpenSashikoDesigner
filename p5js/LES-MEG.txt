@@ -1,0 +1,16 @@
+Sashiko-generatoren – p5.js-prosjekt (Urtica design)
+
+Filer:
+  index.html  – siden, tekstene på alle språk, veiledningen og PDF-fonten
+  sketch.js   – all p5.js-koden (setup, draw og resten)
+  style.css   – utseendet
+
+Åpne lokalt:
+  Pakk ut mappen og dobbeltklikk på index.html. Siden henter p5.js 1.9.4
+  fra nettet, så maskinen må være på nett.
+  I VS Code: åpne mappen og bruk Live Server eller p5.js-tillegget.
+
+p5.js Web Editor:
+  Editoren kan ikke åpne en zip-fil. Lag en ny sketch, og bytt ut
+  innholdet i index.html, sketch.js og style.css med filene herfra
+  (eller last dem opp via + i fillisten og slett de gamle).

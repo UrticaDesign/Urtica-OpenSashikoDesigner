@@ -1,0 +1,65 @@
+# Urtica OpenSashikoDesigner
+
+Et verktøy i nettleseren som lager sashiko-mønstre til håndsøm, broderisymaskin og penplotter, med mål i millimeter.
+Hele programmet er én HTML-fil.
+
+*Laget av Urtica design.*
+
+[English summary below](#english-summary)
+
+## Kom i gang
+
+1. Last ned [`index.html`](index.html).
+2. Åpne filen i en nettleser.
+3. Velg formål, gå gjennom trinnene i panelet, og eksporter designet.
+
+Programmet trenger nett når det åpnes, fordi p5.js hentes fra cdnjs.
+
+## Funksjoner
+
+- **Tre formål:** håndsøm, broderisymaskin (Ink/Stitch) og penplotter. Du kan bytte underveis uten å miste mønsteret.
+- **Tradisjonelle og nye mønstre**, blant annet asanoha, shippō, seigaiha og hitomezashi. Alle har tilfeldighet og frø,
+  og samme frø gir alltid samme mønster.
+- **Mange former**, blant annet sirkel, stjerne, hjerte og ring, eller egen form fra en SVG-fil. Ramme med 0–3 linjer.
+- **1–6 farger** med fargesirkel og fargeharmonier. Hver farge får sitt eget lag.
+- **Regelsjekk** som viser hva som bør endres før du syr eller tegner.
+- **Fem språk:** norsk, dansk, engelsk, svensk og tysk.
+
+## Eksport
+
+- **Håndsøm:** PDF-mal i 1:1 med syveiledning og trådforbruk. Skriv ut i 100 % og mål 50 mm-streken.
+- **Broderisymaskin:** SVG til Ink/Stitch i Inkscape, som lager maskinfilen. Prøvesy alltid på en stoffrest først.
+- **Penplotter:** SVG i millimeter, ordnet så pennen løftes sjelden.
+
+## Filer
+
+- [`index.html`](index.html): hele programmet i én fil.
+- [`p5js/`](p5js): samme program delt i `index.html`, `sketch.js` og `style.css`, for p5.js Web Editor eller VS Code.
+
+## Personvern
+
+Designet blir i nettleseren din og sendes ikke noe sted. Siden henter p5.js fra cdnjs og skrifttypen fra
+Google Fonts, så disse tjenestene mottar vanlige nettforespørsler.
+
+## Lisens
+
+- **Kildekode:** © 2026 Urtica design, GNU General Public License v3.0, se [LICENSE](LICENSE). Den som deler en endret
+  versjon, må også dele kildekoden under samme lisens.
+- **Mønstrene du lager:** helt frie til privat og kommersiell bruk.
+
+Kode og skrift fra andre har egne lisenser:
+
+| Hva | Lisens |
+|---|---|
+| [p5.js](https://p5js.org/) 1.9.4 | LGPL-2.1 |
+| [Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New) | SIL Open Font License 1.1 |
+| [Noto Sans](https://fonts.google.com/noto/specimen/Noto+Sans) (innebygd, til PDF) | SIL Open Font License 1.1 |
+
+## English summary
+
+**Urtica OpenSashikoDesigner** is a browser tool that creates sashiko patterns for hand sewing, embroidery machines
+(Ink/Stitch) and pen plotters, in real millimetres. It exports 1:1 PDF templates with sewing guidance and layered SVG
+files. Download [`index.html`](index.html) and open it in a browser (it needs internet access to load p5.js).
+The interface is available in Norwegian, Danish, English, Swedish and German.
+
+License: [GNU GPL v3.0](LICENSE) © 2026 Urtica design. The patterns you make are yours.
