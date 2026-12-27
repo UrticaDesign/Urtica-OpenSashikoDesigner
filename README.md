@@ -23,7 +23,7 @@ Hele programmet er én HTML-fil.
 
 ### Uten nett
 
-[Last ned HTML-filen](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/releases/download/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.html) og åpne den i nettleseren på en datamaskin.
+[Last ned HTML-filen](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/releases/latest/download/Urtica-OpenSashikoDesigner-uten-nett.html) og åpne den i nettleseren på en datamaskin.
 Den finnes også som [zip-fil](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip). p5.js og skrifttypen er bygget inn, så alt virker uten nett.
 
 ## Funksjoner
@@ -85,7 +85,7 @@ Kode og skrift fra andre har egne lisenser:
 (Ink/Stitch) and pen plotters, in real millimetres. It exports 1:1 PDF templates with sewing guidance and layered SVG
 files, and a simulator plays back the sewing or drawing order. A simple mode for beginners starts from ready-made
 examples. [Open the generator](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) online, or
-[download the offline HTML file](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/releases/download/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.html) and open it in a browser on a computer (also as a [zip file](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip)). The [user guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English) is in the wiki.
+[download the offline HTML file](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/releases/latest/download/Urtica-OpenSashikoDesigner-uten-nett.html) and open it in a browser on a computer (also as a [zip file](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip)). The [user guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English) is in the wiki.
 The interface is available in Norwegian, Danish, English, Swedish and German.
 
 License: [GNU GPL v3.0](LICENSE) © 2026 Urtica design. The patterns you make are yours. The Urtica design logo belongs to
