@@ -30,6 +30,8 @@ Programmet trenger nett når det åpnes, fordi p5.js hentes fra cdnjs.
   og samme frø gir alltid samme mønster.
 - **Mange former**, blant annet sirkel, stjerne, hjerte og ring, eller egen form fra en SVG-fil. Ramme med 0–3 linjer.
 - **1–6 farger** med fargesirkel og fargeharmonier. Hver farge får sitt eget lag.
+- **Simulator** som viser rekkefølgen linje for linje: sting for sting med sytips for håndsøm, og med hopp eller
+  pennløft for broderisymaskin og penplotter.
 - **Regelsjekk** som viser hva som bør endres før du syr eller tegner.
 - **Fem språk:** norsk, dansk, engelsk, svensk og tysk.
 
@@ -72,7 +74,7 @@ Kode og skrift fra andre har egne lisenser:
 
 **Urtica OpenSashikoDesigner** is a browser tool that creates sashiko patterns for hand sewing, embroidery machines
 (Ink/Stitch) and pen plotters, in real millimetres. It exports 1:1 PDF templates with sewing guidance and layered SVG
-files. [Open the generator](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) online, or download [`index.html`](index.html) and open it in a browser (it needs
+files, and a simulator plays back the sewing or drawing order. [Open the generator](https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY) online, or download [`index.html`](index.html) and open it in a browser (it needs
 internet access to load p5.js). The [user guide](https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner/wiki/English) is in the wiki.
 The interface is available in Norwegian, Danish, English, Swedish and German.
 

@@ -797,6 +797,7 @@ function orderInfo(){if(!M||isH())return;const L=M,[a,b]=layers(),raw=L.pieces.f
 let busy=false,lastRun=0,pend=false;
 function regen(){const t=performance.now();let N;try{N=build()}catch(err){console.error(err);msg('Noe gikk galt med disse innstillingene ('+(err&&err.message||err)+'). Bruk «Angre» eller endre en verdi.');return}M=N;lastRun=performance.now();clearTimeout(otm);otm=setTimeout(()=>{try{orderInfo()}catch(e){}},400);
  $('#rules').innerHTML=M.rules.map(([c,t])=>`<li class="${c}"><i></i><span>${esc(tr(t))}</span></li>`).join('');
+ renderSewTips();
  $('#stats').textContent=tr(isH()&&!asLines()?`${fmt(M.n,0)} sting · tråd ca. ${fmt(M.thread,1)} m`:`${fmt(M.n,0)} linjer · ${fmt(M.line/1000,1)} m`);paint()}
 let tm=0,hist=[],hi=-1,htm=0;
 function changed(){clearTimeout(tm);const since=performance.now()-lastRun;tm=setTimeout(()=>{requestAnimationFrame(()=>{regen()})},since>150?0:60);try{localStorage.setItem('sashiko-gen-v1',JSON.stringify(S))}catch(e){}clearTimeout(htm);htm=setTimeout(pushHist,400)}
@@ -948,7 +949,7 @@ function ctl0(c){if(c.when&&!c.when())return'';const l=tr(val(c.l)),v=c.get?c.ge
  if(c.t==='variant')return`<button class="btn main" style="width:100%;margin:8px 0" type="button" data-act="variant">${tr('Ny tilfeldig variant av dette mønsteret')}</button>`;
  if(c.t==='sub')return`<h3 class="sub">${l}</h3>`;
  if(c.t==='tune')return PAT[S.pattern].kind==='loop'?'':`<button class="btn" style="width:100%;margin:6px 0" type="button" data-act="tune">${tr('Finn rutestørrelse med jevnest sting')}</button>`;
- if(c.t==='exp')return`<div class="exp">${isH()?B('pdf','PDF-mal 1:1',1)+B('sheet','PDF med innstillinger',1)+B('png','PNG av malen'):isD()?B('svgInk','SVG for Ink/Stitch',1)+B('sheet','PDF med innstillinger',1)+B('png','PNG av broderiet'):B('svgPlot','SVG for penplotter',1)+B('copy','Kopier SVG')+B('pdf','PDF 1:1')+B('sheet','PDF med innstillinger')+B('png','PNG')}</div>`;
+ if(c.t==='exp')return`<div class="exp">${isH()?B('pdf','PDF-mal 1:1',1)+B('sheet','PDF med innstillinger',1)+B('png','PNG av malen')+B('sim','Simulator'):isD()?B('svgInk','SVG for Ink/Stitch',1)+B('sheet','PDF med innstillinger',1)+B('png','PNG av broderiet')+B('sim','Simulator'):B('svgPlot','SVG for penplotter',1)+B('copy','Kopier SVG')+B('pdf','PDF 1:1')+B('sheet','PDF med innstillinger')+B('png','PNG')+B('sim','Simulator')}</div>`;
  if(c.t==='exp2')return`<div class="exp">${B('json','Lagre innstillinger')+B('load','Hent innstillinger')+B('reset','Tilbakestill')}</div>`;
  if(c.t==='sel')return`<label class="row"><span>${l}</span><select data-k="${c.k}">${val(c.o).map(([a,b])=>`<option value="${a}"${String(v)===String(a)?' selected':''}>${esc(tr(b))}</option>`).join('')}</select></label>`;
  if(c.t==='chk')return`<label class="row chk"><input type="checkbox" data-k="${c.k}"${v?' checked':''}><span>${l}</span></label>`;
@@ -1016,7 +1017,9 @@ function improve(seq,bud=250){const n=seq.length;if(n<4)return seq;const st=seq.
   if(aft<bef-1e-6){for(let x=i,y=j;x<y;x++,y--){[ix[x],ix[y]]=[ix[y],ix[x]];[st[x],st[y]]=[st[y],st[x]];[en[x],en[y]]=[en[y],en[x]];[fl[x],fl[y]]=[fl[y],fl[x]]}for(let x=i;x<=j;x++){[st[x],en[x]]=[en[x],st[x]];fl[x]^=1}imp=true}}}
  return ix.map((k,i)=>fl[i]?revPiece(seq[k]):seq[k])}
 const travel=(list,c=[0,0])=>{let t=0;for(const p of list){const a=startOf(p);t+=Math.hypot(a[0]-c[0],a[1]-c[1]);c=endOf(p)}return t};
-function layersC(){const ok=p=>p.st.length||(!p.fixed&&p.pts&&p.pts.length>1),pat=M.pieces.filter(p=>p.layer==='pattern'&&ok(p));let fr=M.pieces.filter(p=>p.layer==='frame'&&ok(p));const n=NC(),G=[];
+let LCM=null;
+function layersC(){const k=S.optimize+"|"+NC();if(LCM&&LCM.M===M&&LCM.k===k)return LCM.v;const v=layersC0();LCM={M,k,v};return v}
+function layersC0(){const ok=p=>p.st.length||(!p.fixed&&p.pts&&p.pts.length>1),pat=M.pieces.filter(p=>p.layer==='pattern'&&ok(p));let fr=M.pieces.filter(p=>p.layer==='frame'&&ok(p));const n=NC(),G=[];
  for(let c=0;c<n;c++){const L=pat.filter(p=>Math.min(n-1,p.c|0)===c);if(L.length)G.push([c,L])}
  if(S.optimize){let last=[0,0];const bud=250/Math.max(1,G.length);for(const g of G){g[1]=improve(order(g[1],last),bud);last=endOf(g[1].at(-1))}fr=improve(order(fr,last))}
  return{groups:G,pat:G.flatMap(g=>g[1]),fr}}
@@ -1056,6 +1059,81 @@ function svgInk(){const[W,H]=dims(),LC=layersC(),pat=LC.pat,fr=LC.fr;
  else LC.groups.forEach(([c,L],i)=>{o+=layer('monster-farge-'+(c+1),`${i+1} Mønster – farge ${c+1}`,'',L.map(pc=>path(pc,COLS()[c])).join('\n'))});
  if(fr.length)o+=layer('ramme',`${NC()<2?2:LC.groups.length+1} Ramme`,'',fr.map(pc=>path(pc,S.view==='paper'?'#111111':S.frameColor)).join('\n'));
  return{svg:o+'</svg>\n',n:pat.length+fr.length}}
+
+/* ---------- simulator ---------- */
+/* Broderisymaskin og penplotter spilles av fra selve SVG-en som eksporteres. Håndsøm følger numrene i syveiledningen. */
+let SIM=null;
+const simF=(t,o)=>tr(t).replace(/\{(\w)\}/g,(_,q)=>o[q]),simN=(n,d=0)=>Number(n).toLocaleString(loc(),{maximumFractionDigits:d});
+const SIC={play:'<svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>',pause:'<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>'};
+function simFromSvg(txt){const doc=new DOMParser().parseFromString(txt,'image/svg+xml'),units=[],lay=[],paper=look()==='paper';
+ for(const g of doc.querySelectorAll('g[id]')){const id=g.id,cf=id.match(/farge-(\d)/),ps=g.querySelectorAll('path');if(!ps.length)continue;let col0=null;const u0=units.length;
+  for(const p of ps){const m=/stroke:(#[0-9a-f]+)/i.exec((p.getAttribute('style')||'')+';'+(g.getAttribute('style')||'')),col=paper&&id!=='omriss'?onPaper(m[1]):m[1];col0=col0||col;
+   const runs=[];for(const s of p.getAttribute('d').split('M').slice(1)){const q=(s.match(/-?[\d.]+(?:e-?\d+)?/g)||[]).map(Number),o=[];for(let i=0;i+1<q.length;i+=2)o.push([q[i],q[i+1]]);if(/Z/.test(s))o.push(o[0]);if(o.length>1)runs.push(o)}
+   if(runs.length)units.push({runs,col,lay:lay.length})}
+  if(units.length>u0)lay.push({u0,col:col0,name:tr(id==='omriss'?'Omriss':id==='ramme'?'Ramme':cf?'Farge '+cf[1]:'Mønster')})}
+ return{units,lay}}
+function simFromHand(){const{seq,GG,FR}=sewSeq(layersC()),paper=look()!=='fabric',lines=asLines(),lay=[],units=[];let a=0;
+ for(const[c,n]of GG){lay.push({u0:a,name:tr(NC()>1?'Farge '+(c+1):'Mønster')});a+=n}if(FR.length)lay.push({u0:a,name:tr('Ramme')});
+ let li=0;seq.forEach((it,i)=>{while(li+1<lay.length&&i>=lay[li+1].u0)li++;const col=pcCol(it.c<0?{layer:'frame'}:{layer:'pattern',c:it.c},paper);lay[li].col=lay[li].col||col;
+  units.push({runs:lines?sewPaths(it).filter(q=>q.length>1):sewStitches(it.p).map(hst),col,lay:li})});
+ return{units,lay}}
+function simOpen(){if(!M)return;const hand=isH(),{units,lay}=hand?simFromHand():simFromSvg((isP()?svgPlot():svgInk()).svg),sub=[];
+ let t=0,c=null,down=0,up=0,st=0;const bean=2*S.bean+1;
+ units.forEach((u,i)=>{u.t0=t;u.s0=sub.length;for(const q of u.runs){const d=Math.hypot(q[0][0]-(c||[0,0])[0],q[0][1]-(c||[0,0])[1]),cl=cumLen(q),L=cl.at(-1);t+=c?d*.35:0;up+=d;if(u.s0===sub.length)u.t0=t;const n=Math.max(1,Math.ceil(L/Math.max(.5,S.inkLen||2.5)-1e-9));sub.push({q,cl,L,n,u:i,first:u.s0===sub.length,t0:t,from:c,up,down,st});t+=L;down+=L;st+=isD()?n*bean:1;c=q.at(-1)}u.t1=t});
+ if(!sub.length)return;
+ SIM={hand,ink:isD(),units,lay,sub,T:t,down,up,st,t:0,play:false,W:M.W,H:M.H,shape:M.shape,look:look(),z:1,px:0,py:0,done:null,drawn:0,tipT:0,tip:'',tips:hand?sewText().tips:[],dur:Math.max(15,Math.min(90,t/40)),
+  lw:hand?(asLines()?.4:S.stW):isP()?S.penW:look()==='paper'?Math.max(.35,S.threadW*.6):S.threadW*(+S.bean===5?1.8:+S.bean===3?1.45:1)};
+ const dl=$('#simdlg');$('#simtitle').textContent=tr('Simulator')+' – '+tr(MODES.find(m=>m[0]===S.purpose)[1]);
+ for(const[id,l]of[['simprev','Forrige linje'],['simnext','Neste linje'],['simspeed','Hastighet'],['simpos','Plass i rekkefølgen'],['simzin','Zoom inn'],['simzout','Zoom ut'],['simcv','Simulering av rekkefølgen']])$('#'+id).setAttribute('aria-label',tr(l));
+ for(const o of $('#simspeed').options)o.textContent=(+o.value).toLocaleString(loc())+'×';
+ $('#simjumpl').textContent=tr(hand?'Vis flytting mellom linjene':isP()?'Vis pennløft':'Vis hopp');
+ $('#simnote').textContent=tr(hand?'Simulatoren viser linjene i samme rekkefølge og med samme numre som syveiledningen i PDF-malen. Alle sytipsene står under Regelsjekk på siden.':isP()?'Simulatoren viser rekkefølgen i SVG-filen. Programmet som styrer plotteren kan endre den. Prøv først med en billig penn.':'Simulatoren viser rekkefølgen i SVG-filen. Den erstatter ikke simulatoren i Ink/Stitch eller prøvesying på en stoffrest.');
+ $('#simjump').checked=!hand;$('#simtip').hidden=!hand;$('#simlay').innerHTML=lay.length<2?'':lay.map((l,i)=>`<button type="button" class="btn" data-act="simlay" data-i="${i}" aria-pressed="false"><i style="background:${l.col}"></i>${esc(l.name)}</button>`).join('');
+ if(dl.showModal)dl.showModal();else dl.setAttribute('open','');
+ simSize();$('#simplay').focus();simPlay(!matchMedia('(prefers-reduced-motion:reduce)').matches)}
+function simClose(){const d=$('#simdlg');if(d.close&&d.open)d.close();else d.removeAttribute('open');SIM=null}
+$('#simdlg').addEventListener('close',()=>{SIM=null});
+function simPlay(on){const m=SIM;if(!m)return;if(on&&m.t>=m.T)simSeek(0);m.play=on;$('#simplay').innerHTML=on?SIC.pause+esc(tr('Pause')):SIC.play+esc(tr('Spill av'));if(on){let last=performance.now();const id=m.raf=(m.raf||0)+1,f=now=>{if(SIM!==m||!m.play||m.raf!==id)return;const dt=Math.min(.1,Math.max(0,now-last)/1000);last=now;m.t=Math.min(m.T,m.t+dt*m.T/m.dur*+$('#simspeed').value);simDraw();if(m.t>=m.T)simPlay(false);else requestAnimationFrame(f)};requestAnimationFrame(f)}else simDraw()}
+function simSeek(t){const m=SIM;if(!m)return;m.t=Math.max(0,Math.min(m.T,t));simDraw()}
+const simIdx=(A,t)=>{let a=0,b=A.length-1;while(a<b){const k=(a+b+1)>>1;if(A[k].t0<=t)a=k;else b=k-1}return a};
+function simStep(d){const m=SIM;if(!m)return;simPlay(false);const e=1e-6;if(d>0){const u=m.units.find(u=>u.t1>m.t+e);simSeek(u?u.t1:m.T)}else{let i=m.units.length-1;while(i>0&&m.units[i].t1>=m.t-e)i--;simSeek(m.units[i].t1<m.t-e?m.units[i].t1:0)}}
+function simView(){const m=SIM,k=Math.min((m.w-20)/m.W,(m.h-20)/m.H)*m.z;return{k,ox:(m.w-m.W*k)/2+m.px,oy:(m.h-m.H*k)/2+m.py}}
+function simSize(){const m=SIM;if(!m)return;const s=$('#simstage'),d=Math.min(2,devicePixelRatio||1),cv=$('#simcv');m.w=s.clientWidth;m.h=s.clientHeight;m.d=d;cv.width=Math.max(1,m.w*d);cv.height=Math.max(1,m.h*d);m.bg=document.createElement('canvas');m.bg.width=cv.width;m.bg.height=cv.height;m.done=null;simDraw()}
+function simPath(g,m,s,L){const q=s.q;if(m.ink){const gp=Math.min(.22,s.L/s.n*.12);for(let i=0;i<s.n;i++){const a=s.L*i/s.n+gp,b=Math.min(L,s.L*(i+1)/s.n-gp);if(b<=a)break;sub(q,s.cl,a,b).forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))}return}
+ (L>=s.L?q:L>1e-6?sub(q,s.cl,0,L):[]).forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))}
+function simTf(g,m,v){g.setTransform(m.d*v.k,0,0,m.d*v.k,m.d*v.ox,m.d*v.oy);g.lineJoin='round';g.lineCap=m.ink?'butt':'round';g.lineWidth=m.lw}
+function simHop(g,m,s){if(!s.from||(m.hand&&!s.first))return;g.moveTo(s.from[0],s.from[1]);g.lineTo(s.q[0][0],s.q[0][1])}
+function simDraw(){const m=SIM;if(!m)return;const v=simView(),i=simIdx(m.sub,m.t),s=m.sub[i],L=Math.max(0,Math.min(s.L,m.t-s.t0)),full=L>=s.L-1e-9?i+1:i,jp=$('#simjump').checked,b=m.bg.getContext('2d');
+ if(!m.done||m.drawn>full){b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,m.bg.width,m.bg.height);simTf(b,m,v);
+  if(m.look==='fabric'){b.fillStyle='#ebe5d8';b.fillRect(0,0,m.W,m.H);tracePoly(b,m.shape);b.fillStyle=S.fabric;b.fill()}else{b.fillStyle='#ffffff';b.fillRect(0,0,m.W,m.H)}
+  b.globalAlpha=.16;for(const col of new Set(m.units.map(u=>u.col))){b.strokeStyle=col;b.beginPath();for(const x of m.sub)if(m.units[x.u].col===col)x.q.forEach((p,j)=>j?b.lineTo(p[0],p[1]):b.moveTo(p[0],p[1]));b.stroke()}b.globalAlpha=1;m.done=true;m.drawn=0}
+ if(m.drawn<full){simTf(b,m,v);let j=m.drawn;while(j<full){const col=m.units[m.sub[j].u].col,j0=j;b.strokeStyle=col;b.beginPath();while(j<full&&m.units[m.sub[j].u].col===col)simPath(b,m,m.sub[j++],1e9);b.stroke();if(jp){b.save();b.lineWidth=Math.max(.2,1/v.k);b.setLineDash([3/v.k,3/v.k]);b.strokeStyle='#e0442a';b.beginPath();for(let x=j0;x<j;x++)simHop(b,m,m.sub[x]);b.stroke();b.restore()}}m.drawn=full}
+ const g=$('#simcv').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,m.bg.width,m.bg.height);g.drawImage(m.bg,0,0);simTf(g,m,v);
+ const nx=m.sub[i+1],moving=full===i+1&&nx&&m.t>s.t0+s.L,u=m.units[s.u];
+ if(full===i){g.strokeStyle=u.col;g.beginPath();simPath(g,m,s,L);g.stroke()}if(m.hand||(jp&&full===i)||moving){g.save();g.lineWidth=Math.max(.2,1/v.k);g.setLineDash([3/v.k,3/v.k]);g.strokeStyle='#e0442a';g.beginPath();simHop(g,m,m.hand?m.sub[u.s0]:s);if(moving)simHop(g,m,nx);g.stroke();g.restore()}
+ let hp=L>1e-6?sub(s.q,s.cl,0,L).at(-1):s.q[0];if(moving){const e=s.q.at(-1),f=(m.t-s.t0-s.L)/Math.max(1e-9,nx.t0-s.t0-s.L);hp=[e[0]+(nx.q[0][0]-e[0])*f,e[1]+(nx.q[0][1]-e[1])*f]}
+ const f0=m.sub[0].q[0];g.fillStyle='#2fbf71';g.beginPath();g.arc(f0[0],f0[1],4/v.k,0,7);g.fill();
+ g.lineWidth=2.5/v.k;g.strokeStyle='#ffffff';g.fillStyle=moving?'rgba(224,68,42,.35)':'#e0442a';g.beginPath();g.arc(hp[0],hp[1],6/v.k,0,7);g.fill();g.stroke();
+ if(m.hand){const q=u.runs[0][0],tx=String(s.u+1),fs=14/v.k;g.font=`700 ${fs}px sans-serif`;g.lineWidth=4/v.k;g.strokeStyle='#ffffff';g.fillStyle='#1a2132';g.strokeText(tx,q[0]+7/v.k,q[1]-7/v.k);g.fillText(tx,q[0]+7/v.k,q[1]-7/v.k)}
+ $('#simpos').value=m.t/m.T*1000;document.querySelectorAll('#simlay button').forEach((e,k)=>{const on=String(k===u.lay);if(e.getAttribute('aria-pressed')!==on)e.setAttribute('aria-pressed',on)});
+ const dn=s.down+L,stn=s.st+(m.ink?Math.round((s.L?L/s.L:1)*s.n)*(2*S.bean+1):L>0?1:0),o={a:simN(s.u+1),b:simN(m.units.length),c:simN(stn),d:simN(m.st),e:simN(i+(moving?1:0)),f:simN(m.sub.length-1),g:simN(dn/1000,1),h:simN(m.down/1000,1)};
+ $('#siminfo').textContent=simF('Linje {a} av {b}',o)+(m.hand?asLines()?'':' · '+simF('sting {c} av {d}',o):m.ink?' · '+simF('ca. {c} av {d} sting',o)+' · '+simF('hopp {e} av {f}',o):' · '+simF('pennløft {e} av {f}',o))+' · '+simF('{g} av {h} m',o);
+ if(m.hand)simTip(m,s,i)}
+function simTip(m,s,i){const u=m.units[s.u],k=i-u.s0,last=k===u.runs.length-1,ly=m.lay[u.lay],now=performance.now();let t,hard=false;
+ if(m.t>=m.T)t=X('p4');else if(s.u===ly.u0&&k<4&&u.lay>0&&m.units[s.u-1].col!==u.col){t=tr('Bytt tråd')+': '+ly.name+'. '+X('p2');hard=true}
+ else if(s.u===0&&k<4)t=X('p2');else if(last&&s.u%2===0)t=X('p4');else if(last||(k<1&&s.u>0))t=X('p3');else t=m.tips.length?m.tips[(s.u>>2)%m.tips.length]:X('sgO1');
+ if(t===m.tip||(m.play&&!hard&&m.tip&&now-m.tipT<5000))return;m.tip=t;m.tipT=now;$('#simtip').textContent=t}
+function simZoom(f,cx,cy){const m=SIM;if(!m)return;const z=Math.max(1,Math.min(16,m.z*f)),r=z/m.z,x=(cx??m.w/2)-m.w/2,y=(cy??m.h/2)-m.h/2;m.px=x-(x-m.px)*r;m.py=y-(y-m.py)*r;m.z=z;if(z===1)m.px=m.py=0;m.done=null;simDraw()}
+{const cv=$('#simcv'),P=new Map();const mv=e=>{const m=SIM;if(!m||!P.has(e.pointerId))return;const r=cv.getBoundingClientRect(),A=[...P.values()],o=P.get(e.pointerId),n=[e.clientX-r.left,e.clientY-r.top];
+  if(A.length===2){const q=A.find(p=>p!==o),d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(n[0]-q[0],n[1]-q[1]);P.set(e.pointerId,n);if(d0>5)simZoom(d1/d0,(n[0]+q[0])/2,(n[1]+q[1])/2);return}
+  P.set(e.pointerId,n);if(m.z>1){m.px+=n[0]-o[0];m.py+=n[1]-o[1];m.done=null;simDraw()}};
+ cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();P.set(e.pointerId,[e.clientX-r.left,e.clientY-r.top]);try{cv.setPointerCapture(e.pointerId)}catch(err){}});cv.addEventListener('pointermove',mv);for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>P.delete(e.pointerId));
+ cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();simZoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false})}
+$('#simpos').addEventListener('input',e=>{const m=SIM;if(!m)return;const v=+e.target.value;if(m.play)simPlay(false);simSeek(v/1000*m.T)});
+$('#simjump').addEventListener('change',()=>{if(SIM){SIM.done=null;simDraw()}});
+$('#simdlg').addEventListener('keydown',e=>{if(e.key===' '&&!/^(BUTTON|INPUT|SELECT)$/.test(e.target.tagName)){e.preventDefault();simPlay(!SIM.play)}});
+if(window.ResizeObserver)new ResizeObserver(()=>simSize()).observe($('#simstage'));else addEventListener('resize',simSize);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SIM&&SIM.play)simPlay(false)});
 
 /* PDF uten bibliotek */
 const WIN={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
@@ -1112,21 +1190,22 @@ function pdfSheet(){const{W,H}=M,k=72/25.4,P=PAT[S.pattern],md=(MODES.find(m=>m[
  col(112,tr('Regelsjekk'),M.rules.map(([cl,t])=>(X(cl==='ok'?'OK':cl==='warn'?'Obs':'Feil')+' – ')+tr(t)));
  return pdfBytes(PG.map(c=>({w:210*k,h:297*k,c:c||''})))}
 Object.assign(PTX,{"sgTitle": ["Syveiledning", "Sy-vejledning", "Sewing guide", "Syinstruktion", "Nähanleitung"], "sgMap": ["Linjene er nummerert i syrekkefølge. Prikken viser hvor linjen starter, og pilen hvilken vei du syr. Rammen sys til slutt.", "Linjerne er nummereret i syrækkefølge. Prikken viser, hvor linjen starter, og pilen, hvilken vej du syr. Rammen sys til sidst.", "The lines are numbered in sewing order. The dot shows where each line starts and the arrow which way to sew. The frame is sewn last.", "Linjerna är numrerade i sömnadsordning. Pricken visar var linjen börjar och pilen åt vilket håll du syr. Ramen sys sist.", "Die Linien sind in Nährreihenfolge nummeriert. Der Punkt zeigt, wo die Linie beginnt, der Pfeil, in welche Richtung du nähst. Der Rahmen wird zuletzt genäht."], "sgEvery": ["Med mange linjer står nummeret bare på hver {n}. linje.", "Med mange linjer står nummeret kun ved hver {n}. linje.", "With many lines, only every {n}th line is numbered.", "Med många linjer står numret bara vid var {n}:e linje.", "Bei vielen Linien ist nur jede {n}. Linie nummeriert."], "sgCol": ["Farge {c}: linje {a}–{b}", "Farve {c}: linje {a}–{b}", "Colour {c}: lines {a}–{b}", "Färg {c}: linje {a}–{b}", "Farbe {c}: Linie {a}–{b}"], "sgFr": ["Ramme: linje {a}–{b}", "Ramme: linje {a}–{b}", "Frame: lines {a}–{b}", "Ram: linje {a}–{b}", "Rahmen: Linie {a}–{b}"], "sgOrder": ["Sy-rekkefølge", "Syrækkefølge", "Sewing order", "Sömnadsordning", "Nährreihenfolge"], "sgO1": ["Begynn med linje 1 og følg numrene. Hver linje sys fra prikken i pilens retning. Rekkefølgen er laget slik at neste linje starter nær der forrige sluttet, så tråden går kort på baksiden.", "Begynd med linje 1, og følg numrene. Hver linje sys fra prikken i pilens retning. Rækkefølgen er lavet, så næste linje starter tæt på, hvor den forrige sluttede, og tråden går kort på bagsiden.", "Start with line 1 and follow the numbers. Each line is sewn from the dot in the direction of the arrow. The order is chosen so that the next line starts close to where the previous one ended, keeping the thread short on the back.", "Börja med linje 1 och följ numren. Varje linje sys från pricken i pilens riktning. Ordningen är vald så att nästa linje börjar nära där den förra slutade, så tråden blir kort på baksidan.", "Beginne mit Linie 1 und folge den Nummern. Jede Linie wird vom Punkt in Pfeilrichtung genäht. Die Reihenfolge ist so gewählt, dass die nächste Linie nahe am Ende der vorigen beginnt, damit der Faden auf der Rückseite kurz bleibt."], "sgO2": ["Sy én farge ferdig før du bytter tråd. Start med farge 1.", "Sy én farve færdig, før du skifter tråd. Start med farve 1.", "Finish one colour before changing thread. Start with colour 1.", "Sy klart en färg innan du byter tråd. Börja med färg 1.", "Nähe eine Farbe fertig, bevor du das Garn wechselst. Beginne mit Farbe 1."], "sgOst": ["Hitomezashi sys rad for rad: først alle vannrette rader, så alle loddrette, og til slutt de skrå hvis mønsteret har dem. Hver rad sys over hele flaten, og stingene deler hull der de møtes.", "Hitomezashi sys række for række: først alle vandrette rækker, så alle lodrette og til sidst de skrå, hvis mønsteret har dem. Hver række sys over hele fladen, og stingene deler hul, hvor de mødes.", "Hitomezashi is sewn row by row: first all horizontal rows, then all vertical ones, and finally the diagonals if the pattern has them. Each row crosses the whole area, and stitches share holes where they meet.", "Hitomezashi sys rad för rad: först alla vågräta rader, sedan alla lodräta och till sist de sneda om mönstret har sådana. Varje rad sys över hela ytan, och stygnen delar hål där de möts.", "Hitomezashi wird Reihe für Reihe genäht: zuerst alle waagerechten Reihen, dann alle senkrechten und zuletzt die schrägen, falls vorhanden. Jede Reihe geht über die ganze Fläche, und die Stiche teilen sich die Löcher, wo sie sich treffen."], "sgOloop": ["Ringene sys én om gangen, fra den ytterste og innover.", "Ringene sys én ad gangen, fra den yderste og indad.", "The rings are sewn one at a time, from the outermost inwards.", "Ringarna sys en i taget, från den yttersta och inåt.", "Die Ringe werden einzeln genäht, von außen nach innen."], "sgTips": ["Tips for dette mønsteret", "Tips til dette mønster", "Tips for this pattern", "Tips för det här mönstret", "Tipps für dieses Muster"], "tCross": ["Der linjer krysser, skal stingene ikke ligge oppå krysset. La det være et mellomrom på hver side.", "Hvor linjer krydser, må stingene ikke ligge oven på krydset. Lad der være et mellemrum på hver side.", "Where lines cross, stitches should not lie on the crossing. Leave a gap on each side.", "Där linjer korsar varandra ska stygnen inte ligga på korsningen. Lämna ett mellanrum på varje sida.", "Wo sich Linien kreuzen, sollen keine Stiche auf der Kreuzung liegen. Lass auf jeder Seite eine Lücke."], "tNode": ["Der mange linjer møtes i ett punkt, stopper stingene litt før punktet, så det blir en liten åpen stjerne.", "Hvor mange linjer mødes i ét punkt, stopper stingene lidt før punktet, så der bliver en lille åben stjerne.", "Where many lines meet at one point, stop the stitches a little before it, leaving a small open star.", "Där många linjer möts i en punkt slutar stygnen lite före punkten, så att det blir en liten öppen stjärna.", "Wo viele Linien in einem Punkt zusammenlaufen, enden die Stiche kurz davor, sodass ein kleiner offener Stern entsteht."], "tCurve": ["På buer følger hvert rette sting buen. Ved trange buer gir kortere sting et penere resultat.", "På buer følger hvert lige sting buen. Ved stramme buer giver kortere sting et pænere resultat.", "On curves each straight stitch follows the curve. On tight curves, shorter stitches look neater.", "På bågar följer varje rakt stygn bågen. Vid snäva bågar blir kortare stygn finare.", "Auf Bögen folgt jeder gerade Stich dem Bogen. Bei engen Bögen sehen kürzere Stiche schöner aus."], "tDir": ["Sy alle linjer i én retning først, deretter neste retning. Da blir kryssene jevne.", "Sy alle linjer i én retning først, derefter næste retning. Så bliver krydsene jævne.", "Sew all lines in one direction first, then the next direction. This keeps the crossings even.", "Sy alla linjer i en riktning först, sedan nästa riktning. Då blir korsningarna jämna.", "Nähe zuerst alle Linien in einer Richtung, dann die nächste. So werden die Kreuzungen gleichmäßig."], "tCount": ["Tell rutene nøye ved hver sving. En feil tidlig forskyver resten av mønsteret.", "Tæl ruderne omhyggeligt ved hvert sving. En fejl tidligt forskyder resten af mønsteret.", "Count the grid carefully at every turn. An early mistake shifts the rest of the pattern.", "Räkna rutorna noga vid varje sväng. Ett tidigt fel förskjuter resten av mönstret.", "Zähle das Raster bei jeder Wendung genau. Ein früher Fehler verschiebt das restliche Muster."], "tWave": ["Sy buene rad for rad, så hver rad legger seg pent inntil den forrige.", "Sy buerne række for række, så hver række lægger sig pænt op ad den forrige.", "Sew the arcs row by row so each row sits neatly against the previous one.", "Sy bågarna rad för rad så att varje rad lägger sig fint intill den förra.", "Nähe die Bögen Reihe für Reihe, sodass jede Reihe sauber an der vorigen liegt."], "tGroup": ["Sy alle linjegrupper som går samme vei først, deretter de som går på tvers.", "Sy alle linjegrupper, der går samme vej, først, derefter dem, der går på tværs.", "Sew all line groups running the same way first, then those running across.", "Sy alla linjegrupper som går åt samma håll först, sedan de som går på tvären.", "Nähe zuerst alle Liniengruppen in derselben Richtung, dann die quer verlaufenden."], "tLoose": ["Hold tråden litt slakk. Hitomezashi trekker lett sammen stoffet.", "Hold tråden lidt slap. Hitomezashi trækker let stoffet sammen.", "Keep the thread slightly loose. Hitomezashi easily gathers the fabric.", "Håll tråden lite slak. Hitomezashi drar lätt ihop tyget.", "Halte den Faden etwas locker. Hitomezashi zieht den Stoff leicht zusammen."], "tCircle": ["Sy hver sirkel for seg med jevne sting, og før tråden til neste sirkel på baksiden uten å stramme.", "Sy hver cirkel for sig med jævne sting, og før tråden til næste cirkel på bagsiden uden at stramme.", "Sew each circle on its own with even stitches, and carry the thread to the next circle on the back without pulling tight.", "Sy varje cirkel för sig med jämna stygn och för tråden till nästa cirkel på baksidan utan att dra åt.", "Nähe jeden Kreis einzeln mit gleichmäßigen Stichen und führe den Faden auf der Rückseite locker zum nächsten Kreis."], "sgPract": ["Praktiske råd", "Praktiske råd", "Practical advice", "Praktiska råd", "Praktische Hinweise"], "p1": ["Stinglengde {s} mm og mellomrom {g} mm, omtrent {n} sting per 10 cm.", "Stinglængde {s} mm og mellemrum {g} mm, cirka {n} sting pr. 10 cm.", "Stitch length {s} mm and gap {g} mm, about {n} stitches per 10 cm.", "Stygnlängd {s} mm och mellanrum {g} mm, ungefär {n} stygn per 10 cm.", "Stichlänge {s} mm und Lücke {g} mm, etwa {n} Stiche pro 10 cm."], "p2": ["Fest tråden med en liten knute eller to små tilbakesting på baksiden, et stykke unna første sting.", "Fæstn tråden med en lille knude eller to små tilbagesting på bagsiden, et stykke fra første sting.", "Secure the thread with a small knot or two tiny backstitches on the back, a little away from the first stitch.", "Fäst tråden med en liten knut eller två små bakstygn på baksidan, en bit från första stygnet.", "Sichere den Faden mit einem kleinen Knoten oder zwei kleinen Rückstichen auf der Rückseite, etwas entfernt vom ersten Stich."], "p3": ["La tråden ligge litt slakk der linjen snur eller hopper på baksiden, ca. 2–3 mm, så stoffet ikke rynker seg.", "Lad tråden ligge lidt slap, hvor linjen vender eller springer på bagsiden, ca. 2–3 mm, så stoffet ikke rynker.", "Leave the thread slightly slack where the line turns or jumps on the back, about 2–3 mm, so the fabric does not pucker.", "Låt tråden ligga lite slak där linjen vänder eller hoppar på baksidan, ca 2–3 mm, så att tyget inte rynkar sig.", "Lass den Faden dort, wo die Linie wendet oder auf der Rückseite springt, etwa 2–3 mm locker, damit der Stoff sich nicht kräuselt."], "p4": ["Glatt ut stoffet mellom fingrene etter hver linje (itokoki), så stingene legger seg jevnt.", "Glat stoffet ud mellem fingrene efter hver linje (itokoki), så stingene lægger sig jævnt.", "Smooth the fabric between your fingers after each line (itokoki) so the stitches settle evenly.", "Släta ut tyget mellan fingrarna efter varje linje (itokoki) så att stygnen lägger sig jämnt.", "Streiche den Stoff nach jeder Linie zwischen den Fingern glatt (Itokoki), damit sich die Stiche gleichmäßig legen."], "p5": ["Trådforbruk: ca. {m} m i alt.", "Trådforbrug: ca. {m} m i alt.", "Thread use: about {m} m in total.", "Trådåtgång: ca {m} m totalt.", "Garnverbrauch: ca. {m} m insgesamt."], "sgAbout": ["Om mønsteret", "Om mønsteret", "About the pattern", "Om mönstret", "Über das Muster"], "sgTrad": ["Tradisjonell sashiko.", "Traditionel sashiko.", "Traditional sashiko.", "Traditionell sashiko.", "Traditionelles Sashiko."], "sgExp": ["Eksperimenterende sashiko, laget for denne generatoren. Mønsteret følger sashiko-reglene, men har ingen historisk betydning.", "Eksperimenterende sashiko, lavet til denne generator. Mønsteret følger sashiko-reglerne, men har ingen historisk betydning.", "Experimental sashiko, made for this generator. The pattern follows the sashiko rules but has no historical meaning.", "Experimentell sashiko, gjord för den här generatorn. Mönstret följer sashikoreglerna men har ingen historisk betydelse.", "Experimentelles Sashiko, für diesen Generator entwickelt. Das Muster folgt den Sashiko-Regeln, hat aber keine historische Bedeutung."]});
-function sewGuidePages(pages){const k=72/25.4,P=PAT[S.pattern],L=layersC(),{W,H}=M,F=(s,o)=>String(X(s)).replace(/\{(\w)\}/g,(_,q)=>o[q]);
- const chain=G=>{const items=G.filter(p=>!p.fixed&&p.pts&&p.pts.length>1&&!p.closed).map(p=>p.pts.slice()),rest=G.filter(p=>p.fixed||p.closed||!p.pts||p.pts.length<2),K=q=>Math.round(q[0]*2)+','+Math.round(q[1]*2);
+const sewF=(s,o)=>String(X(s)).replace(/\{(\w)\}/g,(_,q)=>o[q]);
+function sewSeq(L){
+ const chain=G=>{const items=G.filter(p=>!p.fixed&&p.pts&&p.pts.length>1&&!p.closed).map(p=>p.pts.map((q,i)=>Object.assign(q.slice(),{o:p,i}))),rest=G.filter(p=>p.fixed||p.closed||!p.pts||p.pts.length<2),K=q=>Math.round(q[0]*2)+','+Math.round(q[1]*2);
   const ud=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]};
   const link=(items,md)=>{const mp=new Map(),used=new Uint8Array(items.length);
    items.forEach((q,i)=>{for(const e of[q[0],q.at(-1)])for(const dx of[-1,0,1])for(const dy of[-1,0,1]){const kk=Math.round(e[0]*2)+dx+','+(Math.round(e[1]*2)+dy);let A=mp.get(kk);if(!A)mp.set(kk,A=[]);A.push(i)}});
    const ext=q=>{let lt=0;for(let g=0;g<5000;g++){const e=q.at(-1),d=ud(q.at(-2),e),C=mp.get(K(e))||[];let nx=-1,rv=false,bs=-9,ct=0;
      for(const j of C){if(used[j])continue;const r=items[j];for(const w of[0,1]){const a=w?r.at(-1):r[0],b=w?r.at(-2):r[1];if(Math.hypot(a[0]-e[0],a[1]-e[1])>=.3)continue;const d2=ud(a,b),dot=d[0]*d2[0]+d[1]*d2[1];if(dot<md)continue;const cr=d[0]*d2[1]-d[1]*d2[0],sc=dot+(lt&&cr*lt<0?.05:0);if(sc>bs){bs=sc;nx=j;rv=!!w;ct=cr}}}
-     if(nx<0)return q;if(Math.abs(ct)>.2)lt=ct;used[nx]=1;const r=rv?items[nx].slice().reverse():items[nx];for(const p of r.slice(1))q.push(p)}return q};
+     if(nx<0)return q;if(Math.abs(ct)>.2)lt=ct;used[nx]=1;const r=rv?items[nx].slice().reverse():items[nx];(e.x=e.x||[]).push(r[0],...(r[0].x||[]));for(const p of r.slice(1))q.push(p)}return q};
    const o=[];items.forEach((q,i)=>{if(used[i])return;used[i]=1;let c2=ext(q.slice());c2=ext(c2.reverse());o.push(c2)});return o};
   const out=[],sg=[],bent=[],GR=new Map();for(const q of link(items,.985)){const a=q[0],b=q.at(-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]);let ok=l>=1;if(ok)for(const p of q)if(pd(p,a,b)>.3){ok=false;break}if(!ok){bent.push(q);continue}
     let ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;if(ux<-1e-6||(Math.abs(ux)<=1e-6&&uy<0)){ux=-ux;uy=-uy;q.reverse()}let an=Math.round(Math.atan2(uy,ux)*360/Math.PI);if(an>=360)an-=360;if(an<0)an+=360;const k=an+'|'+Math.round((-uy*q[0][0]+ux*q[0][1])*4),x={q,l,s:ux*q[0][0]+uy*q[0][1]};x.e=x.s+l;let A=GR.get(k);if(!A)GR.set(k,A=[]);A.push(x)}
    for(const A of GR.values()){A.sort((u,v)=>u.s-v.s);let run=[A[0]];const flush=()=>{if(run.length>1)out.push({st:run.map(x=>x.q),runs:run.map(x=>x.q),fixed:true,row:true});else sg.push(run[0].q)};
     for(let i=1;i<A.length;i++){const g=A[i].s-run.at(-1).e;if(g>=-.3&&g<=Math.min(12,1.05*Math.min(run.at(-1).l,A[i].l)))run.push(A[i]);else{flush();run=[A[i]]}}flush()}
    for(const q of link(sg.concat(bent),.45))out.push({pts:q});
-  for(const p of rest)out.push(p.fixed?{st:p.st,fixed:true}:{pts:p.pts,closed:p.closed});
+  for(const p of rest)out.push(p.fixed?{st:p.st,fixed:true}:{pts:p.pts,closed:p.closed,o:p});
   const S0=p=>p.fixed?p.st[0][0]:p.pts[0],E0=p=>p.fixed?p.st.at(-1).at(-1):p.pts.at(-1);
   const so=[];let cur=[0,0],left=out.slice();
   {const dirI=[],bw=new Array(12).fill(0);let tw=0;for(const p of left){if(p.closed)continue;const s0=S0(p),e0=E0(p),l=Math.hypot(e0[0]-s0[0],e0[1]-s0[1]);if(l<1)continue;let a=Math.atan2(e0[1]-s0[1],e0[0]-s0[0]);if(a<0)a+=Math.PI;const b=Math.round(a/(Math.PI/12))%12;p._b=b;p._l=l;bw[b]+=l;tw+=l;dirI.push(p)}
@@ -1137,12 +1216,35 @@ function sewGuidePages(pages){const k=72/25.4,P=PAT[S.pattern],L=layersC(),{W,H}
     const done=new Set(so);left=left.filter(p=>!done.has(p))}}
   while(left.length){let bi=0,bd=1e18,brv=false;left.forEach((p,i)=>{const s0=S0(p),e0=E0(p),d0=(s0[0]-cur[0])**2+(s0[1]-cur[1])**2,d1=p.closed||p.fixed?1e18:(e0[0]-cur[0])**2+(e0[1]-cur[1])**2;if(d0<bd){bd=d0;bi=i;brv=false}if(d1<bd){bd=d1;bi=i;brv=true}});
    const p=left.splice(bi,1)[0];if(brv)p.pts=p.pts.slice().reverse();so.push(p);cur=p.fixed?p.st.at(-1).at(-1):p.closed?p.pts[0]:p.pts.at(-1)}return so};
- const seq=[],GG=[];L.groups.forEach(([c,G])=>{const ch=chain(G);GG.push([c,ch.length,pcCol(G[0],true)]);ch.forEach(p=>seq.push({p,c,col:pcCol(G[0],true)}))});const FR=chain(L.fr);FR.forEach(p=>seq.push({p,c:-1,col:'#111111'}));
+ const seq=[],GG=[];L.groups.forEach(([c,G])=>{const ch=chain(G);GG.push([c,ch.length,pcCol(G[0],true)]);ch.forEach(p=>seq.push({p,c,col:pcCol(G[0],true)}))});const FR=chain(L.fr);FR.forEach(p=>seq.push({p,c:-1,col:'#111111'}));return{seq,GG,FR}}
+/* stingene i en nummerert linje, i syretningen */
+function sewStitches(p){const line=q=>{const m=new Map();q.forEach((v,j)=>{for(const w of[v,...(v.x||[])])if(w.o){let A=m.get(w.o);if(!A)m.set(w.o,A=[]);A.push([j,w.i])}});
+  return[...m].map(([o,A])=>{A.sort((a,b)=>a[0]-b[0]);const a=A[0],b=A.at(-1);return[(a[0]+b[0])/2,b[1]>=a[1]?o.st:revPiece(o).st]}).sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1])};
+ const turn=L=>{const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),o=[];L.forEach((s,i)=>{const a=s[0],b=s.at(-1),r=i?o[i-1].at(-1):null,n=L[1],f=r?D(r,b)<D(r,a)-.01:!!n&&Math.min(D(a,n[0]),D(a,n.at(-1)))<Math.min(D(b,n[0]),D(b,n.at(-1)))-.01;o.push(f?s.slice().reverse():s)});return o};
+ return p.row?p.st.flatMap(line):p.fixed?turn(p.st):p.closed?p.o.st:line(p.pts)}
+const sewPaths=it=>it.p.runs?it.p.runs:it.p.fixed?stRuns(it.p.st).map(r=>r):[it.p.closed?it.p.pts.concat([it.p.pts[0]]):it.p.pts];
+/* sytipsene – samme tekst i PDF-en, på siden og i simulatoren */
+function sewText(){const P=PAT[S.pattern],F=sewF,order=[X('sgO1')],pract=[],sl=S.stitch,gp=S.gap;if(NC()>1)order.push(X('sgO2'));if(P.kind==='st')order.push(X('sgOst'));if(P.kind==='loop')order.push(X('sgOloop'));
+ const tips=[],id=S.pattern,has=(...a)=>a.includes(id);
+ if(P.kind==='st')tips.push('tLoose');
+ if(has('sayagata','inazuma','laby','claby','maze','igeta'))tips.push('tCount');
+ if(has('seigaiha','uroko','yamagata','amime','waves','nowaki'))tips.push('tWave');
+ if(has('higaki','ajiro','masu','tatewaku'))tips.push('tGroup');
+ if(has('nanako','fundo'))tips.push('tCircle');
+ if(has('kikko','kagome','hishi','yarai','koshi','kakushippo','futaebishi','asanoha','sqAsa','overlay','shippo','tsunagibishi','bishamon','hanabishi','matsukawa'))tips.push('tDir');
+ if(P.x||has('kagome','koshi','hishi','asanoha','shippo','overlay'))tips.push('tCross');
+ if(has('asanoha','sqAsa','web','mandala','stars','hanabishi'))tips.push('tNode');
+ if(M.rules.some(r=>r[0]!=='ok'&&/avviker mer enn 0,5 mm/.test(r[1])))tips.push('tCurve');
+ pract.push(F('p1',{s:fmt(sl,1),g:fmt(gp,1),n:Math.round(100/(sl+gp))}),X('p2'),X('p3'),X('p4'));
+ if(M.thread)pract.push(F('p5',{m:fmt(M.thread,1)}));for(const r of M.rules)if(/^Tråd \d/.test(r[1]))pract.push(tr(r[1]));
+ return{order,tips:tips.map(X),pract,about:[tr(P.n)+'. '+X(P.t?'sgTrad':'sgExp'),tr(P.d)]}}
+function renderSewTips(){const h=$('#sewtips');h.hidden=!isH();if(!isH()||!M)return;const x=sewText(),ul=(k,L)=>L.length?`<h3>${esc(X(k))}</h3><ul>${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'',ps=(k,L)=>`<h3>${esc(X(k))}</h3>`+L.map(l=>`<p>${esc(l)}</p>`).join('');
+ $('#sewtxt').innerHTML=ps('sgOrder',x.order)+ul('sgTips',x.tips)+ul('sgPract',x.pract)+ps('sgAbout',x.about)}
+function sewGuidePages(pages){const k=72/25.4,P=PAT[S.pattern],{W,H}=M,F=sewF,{seq,GG,FR}=sewSeq(layersC()),paths=sewPaths;
  const ax=15,aw=180,ay=42,ah=213,s=Math.min(aw/W,ah/H),ox=ax+(aw-W*s)/2,X0=x=>((ox+x*s)*k).toFixed(2),Y0=y=>((297-(ay+y*s))*k).toFixed(2);
  const rgbS=h=>{const n=parseInt(String(h).slice(1),16)||0;return`${((n>>16)/255).toFixed(3)} ${(((n>>8)&255)/255).toFixed(3)} ${((n&255)/255).toFixed(3)}`};
  const poly=Q=>Q.map((q,i)=>`${X0(q[0])} ${Y0(q[1])} ${i?'l':'m'}`).join(' ');
  let c='1 J 1 j\n'+`0.78 G 0.4 w ${poly(M.shape)} h S${M.shape.hole?' '+poly(M.shape.hole)+' h S':''}\n`;
- const paths=it=>it.p.runs?it.p.runs:it.p.fixed?stRuns(it.p.st).map(r=>r):[it.p.closed?it.p.pts.concat([it.p.pts[0]]):it.p.pts];
  const n=seq.length,every=Math.max(1,Math.ceil(n/200)),z=Math.max(3.4,Math.min(6.5,s*4)),lab=[];
  seq.forEach((it,i)=>{c+=`${rgbS(it.col)} RG 0.6 w `;for(const q of paths(it))if(q.length>1)c+=poly(q)+' S ';c+='\n';
   const q0=paths(it)[0];if(!q0||q0.length<2)return;let tot=0;for(let j=1;j<q0.length;j++)tot+=Math.hypot(q0[j][0]-q0[j-1][0],q0[j][1]-q0[j-1][1]);
@@ -1159,21 +1261,10 @@ function sewGuidePages(pages){const k=72/25.4,P=PAT[S.pattern],L=layersC(),{W,H}
  /* tekstside */
  let t='',y=776;const TT=(s0,zz,x=50,b)=>{if(y<60){t+=logoOps(210-15-LGW(12),8,12,0.35);pages.push({w:595.28,h:841.89,c:t});t='';y=776}t+=`BT /F${b||zz>=11?2:1} ${zz} Tf ${x} ${y} Td (${pEsc(s0)}) Tj ET\n`;y-=zz*1.5};
  const para=(s0,bul)=>{wrapW((bul?'– ':'')+s0,170,10).forEach((l,i)=>TT(l,10,bul&&i?60:50));y-=bul?1:4};
- TT(X('sgTitle')+' – '+tr(P.n),18);y-=6;TT(X('sgOrder'),14);para(X('sgO1'));if(NC()>1)para(X('sgO2'));if(P.kind==='st')para(X('sgOst'));if(P.kind==='loop')para(X('sgOloop'));
- const tips=[],id=S.pattern,has=(...a)=>a.includes(id);
- if(P.kind==='st')tips.push('tLoose');
- if(has('sayagata','inazuma','laby','claby','maze','igeta'))tips.push('tCount');
- if(has('seigaiha','uroko','yamagata','amime','waves','nowaki'))tips.push('tWave');
- if(has('higaki','ajiro','masu','tatewaku'))tips.push('tGroup');
- if(has('nanako','fundo'))tips.push('tCircle');
- if(has('kikko','kagome','hishi','yarai','koshi','kakushippo','futaebishi','asanoha','sqAsa','overlay','shippo','tsunagibishi','bishamon','hanabishi','matsukawa'))tips.push('tDir');
- if(P.x||has('kagome','koshi','hishi','asanoha','shippo','overlay'))tips.push('tCross');
- if(has('asanoha','sqAsa','web','mandala','stars','hanabishi'))tips.push('tNode');
- if(M.rules.some(r=>r[0]!=='ok'&&/avviker mer enn 0,5 mm/.test(r[1])))tips.push('tCurve');
- if(tips.length){y-=6;TT(X('sgTips'),14);for(const k2 of tips)para(X(k2),1)}
- y-=6;TT(X('sgPract'),14);const sl=S.stitch,gp=S.gap;para(F('p1',{s:fmt(sl,1),g:fmt(gp,1),n:Math.round(100/(sl+gp))}),1);para(X('p2'),1);para(X('p3'),1);para(X('p4'),1);
- if(M.thread)para(F('p5',{m:fmt(M.thread,1)}),1);for(const r of M.rules)if(/^Tråd \d/.test(r[1]))para(tr(r[1]),1);
- y-=6;TT(X('sgAbout'),14);para(tr(P.n)+'. '+X(P.t?'sgTrad':'sgExp'));para(tr(P.d));
+ TT(X('sgTitle')+' – '+tr(P.n),18);y-=6;TT(X('sgOrder'),14);const tx=sewText(),tips=tx.tips;for(const l of tx.order)para(l);
+ if(tips.length){y-=6;TT(X('sgTips'),14);for(const l of tips)para(l,1)}
+ y-=6;TT(X('sgPract'),14);for(const l of tx.pract)para(l,1);
+ y-=6;TT(X('sgAbout'),14);for(const l of tx.about)para(l);
  t+=logoOps(210-15-LGW(12),265,12,0.3);pages.push({w:595.28,h:841.89,c:t})}
 function pdfOut(){const{W,H}=M,k=72/25.4,hand=S.purpose==='hand',P=PAT[S.pattern];
  const o=pdfOpts();
@@ -1259,6 +1350,8 @@ const fname=(ext,suf='')=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),[W,
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='zin')zoom(1.5);else if(a==='zout')zoom(1/1.5);else if(a==='fit'){Z.z=1;Z.px=Z.py=0;zoom(1)}
  else if(a==='undo'){if(hi>0){hi--;restore(hist[hi])}}else if(a==='redo'){if(hi<hist.length-1){hi++;restore(hist[hi])}}
+ else if(a==='sim')simOpen();else if(a==='simclose')simClose();else if(a==='simplay')simPlay(!(SIM&&SIM.play));else if(a==='simprev')simStep(-1);else if(a==='simnext')simStep(1);
+ else if(a==='simzin')simZoom(1.5);else if(a==='simzout')simZoom(1/1.5);else if(a==='simlay'){if(SIM){simSeek(SIM.units[SIM.lay[+b.dataset.i].u0].t0)}}
  else if(a==='tune')await tune();
  else if(a==='rndTrad'||a==='rndNew')randomPattern(a==='rndTrad');
  else if(a==='variant')randomPattern(false,S.pattern);
