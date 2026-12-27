@@ -99,6 +99,7 @@ footer p{margin:0;max-width:60ch}footer .disc{flex-basis:100%;max-width:none;fon
 .bar #simbtn{display:inline-flex;align-items:center;gap:8px}
 #simplay{background:var(--ai);color:var(--kinari);border-color:var(--ai);font-weight:700;min-width:116px}
 #simpos{width:100%;height:32px;margin:0;accent-color:var(--shu)}
+.simz{display:inline-flex;gap:8px}.simctl button{touch-action:manipulation}
 #simspeed{min-height:44px;font-size:16px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 #simlay{display:flex;gap:6px;overflow-x:auto}#simlay:empty{display:none}#simlay .btn{flex:none;min-height:40px;font-size:14px}#simlay i{width:14px;height:14px;border-radius:50%;border:1px solid var(--muted)}#simlay [aria-pressed=true]{border-color:var(--ink);font-weight:700}
 #siminfo{font-size:15px;font-variant-numeric:tabular-nums}#simtip{font-size:15px;min-height:3em;padding-left:10px;border-left:3px solid var(--shu)}#simtip[hidden]{display:none}
