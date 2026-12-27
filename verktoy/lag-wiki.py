@@ -8,6 +8,7 @@ html=open(sys.argv[1],encoding='utf-8').read()
 g=json.loads(re.search(r'id="guidedata"[^>]*>(.*?)</script>',html,re.S).group(1))
 R='https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner'; W=R+'/wiki/'; RAW='https://raw.githubusercontent.com/UrticaDesign/Urtica-OpenSashikoDesigner/main/'
 APP='https://claude.ai/artifact/FmesT1bQ94gXNnpoZTcFqY'
+H=R+'/releases/download/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.html'
 Z=R+'/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip'
 out=os.path.join(sys.argv[2],'')
 order=['no','da','sv','en','de']; name=dict(no='Norsk',da='Dansk',sv='Svenska',en='English',de='Deutsch')
@@ -23,31 +24,31 @@ no=dict(b='nb',open='Åpne generatoren',start='Startside',lic='Lisens',
  tab='**Åpne i ny fane:** Hold fingeren på knappen på mobil og iPad, og velg å åpne i ny fane. På datamaskin: hold nede Ctrl (⌘ på Mac) og trykk på knappen.',
  pic='Seks av mønstrene som generatoren lager',full=f'Den fullstendige veiledningen med alle valg og mønstre lastes ned i generatoren, med knappen «{g["no"]["pdf"]}».',
  find='Finn det du trenger',h=('Du vil','Les'),rows=['Lage ditt første mønster','Sy mønsteret for hånd','Sy med broderisymaskin','Tegne med penplotter','Velge form, ramme, mønster og farger','Lagre, skrive ut eller løse et problem','Sy sammen med barn og unge'],
- off='Bruk uten nett',offt=f'[Last ned versjonen uten nett]({Z}), pakk ut zip-filen og åpne HTML-filen i nettleseren på en datamaskin. Alt virker uten nett.',
+ off='Bruk uten nett',offt=f'[Last ned HTML-filen]({H}) og åpne den i nettleseren på en datamaskin. Den finnes også som [zip-fil]({Z}). Alt virker uten nett.',
  lict=f'Koden har lisensen [GPL-3.0]({R}/blob/main/LICENSE). Mønstrene du lager, er helt frie til privat og kommersiell bruk. Urtica design-logoen tilhører Urtica design og er ikke omfattet av GPL.'),
 da=dict(b='da',open='Åbn generatoren',start='Startside',lic='Licens',
  tab='**Åbn i en ny fane:** Hold fingeren på knappen på mobil og iPad, og vælg at åbne i en ny fane. På computer: hold Ctrl nede (⌘ på Mac), og klik på knappen.',
  pic='Seks af de mønstre, generatoren laver',full=f'Den fulde vejledning med alle valg og mønstre hentes i generatoren med knappen »{g["da"]["pdf"]}«.',
  find='Find det, du har brug for',h=('Du vil','Læs'),rows=['Lave dit første mønster','Sy mønsteret i hånden','Sy med broderisymaskine','Tegne med penplotter','Vælge form, ramme, mønster og farver','Gemme, udskrive eller løse et problem','Sy sammen med børn og unge'],
- off='Brug uden net',offt=f'[Download versionen uden net]({Z}), pak zip-filen ud, og åbn HTML-filen i browseren på en computer. Alt virker uden net.',
+ off='Brug uden net',offt=f'[Download HTML-filen]({H}), og åbn den i browseren på en computer. Den findes også som [zip-fil]({Z}). Alt virker uden net.',
  lict=f'Koden har licensen [GPL-3.0]({R}/blob/main/LICENSE). Mønstrene, du laver, er helt frie til privat og kommerciel brug. Urtica design-logoet tilhører Urtica design og er ikke omfattet af GPL.'),
 sv=dict(b='sv',open='Öppna generatorn',start='Startsida',lic='Licens',
  tab='**Öppna i en ny flik:** Håll fingret på knappen på mobil och iPad och välj att öppna i en ny flik. På dator: håll ner Ctrl (⌘ på Mac) och klicka på knappen.',
  pic='Sex av mönstren som generatorn gör',full=f'Den fullständiga guiden med alla val och mönster laddas ner i generatorn med knappen ”{g["sv"]["pdf"]}”.',
  find='Hitta det du behöver',h=('Du vill','Läs'),rows=['Göra ditt första mönster','Sy mönstret för hand','Sy med broderimaskin','Rita med pennplotter','Välja form, ram, mönster och färger','Spara, skriva ut eller lösa ett problem','Sy tillsammans med barn och unga'],
- off='Använd utan nät',offt=f'[Ladda ner versionen utan nät]({Z}), packa upp zip-filen och öppna HTML-filen i webbläsaren på en dator. Allt fungerar utan nät.',
+ off='Använd utan nät',offt=f'[Ladda ner HTML-filen]({H}) och öppna den i webbläsaren på en dator. Den finns också som [zip-fil]({Z}). Allt fungerar utan nät.',
  lict=f'Koden har licensen [GPL-3.0]({R}/blob/main/LICENSE). Mönstren du gör är helt fria för privat och kommersiellt bruk. Urtica design-logotypen tillhör Urtica design och omfattas inte av GPL.'),
 en=dict(b='en',open='Open the generator',start='Start page',lic='Licence',
  tab='**Open in a new tab:** On a phone or iPad, hold your finger on the button and choose to open it in a new tab. On a computer, hold down Ctrl (⌘ on Mac) and click the button.',
  pic='Six of the patterns the generator makes',full=f'The full guide with every option and pattern can be downloaded in the generator, with the button “{g["en"]["pdf"]}”.',
  find='Find what you need',h=('You want to','Read'),rows=['Make your first pattern','Stitch the pattern by hand','Use an embroidery machine','Draw with a pen plotter','Choose shape, frame, pattern and colours','Save, print or solve a problem','Stitch with children and young people'],
- off='Use offline',offt=f'[Download the offline version]({Z}), unzip the file and open the HTML file in the browser on a computer. Everything works offline.',
+ off='Use offline',offt=f'[Download the HTML file]({H}) and open it in the browser on a computer. It is also available as a [zip file]({Z}). Everything works offline.',
  lict=f'The code is licensed under [GPL-3.0]({R}/blob/main/LICENSE). The patterns you make are completely free for private and commercial use. The Urtica design logo belongs to Urtica design and is not covered by the GPL.'),
 de=dict(b='de',open='Generator öffnen',start='Startseite',lic='Lizenz',
  tab='**In neuem Tab öffnen:** Auf Handy und iPad den Finger auf der Taste halten und das Öffnen in einem neuen Tab wählen. Am Computer: Strg (⌘ am Mac) gedrückt halten und auf die Taste klicken.',
  pic='Sechs der Muster, die der Generator erstellt',full=f'Die vollständige Anleitung mit allen Optionen und Mustern lässt sich im Generator herunterladen, mit der Taste „{g["de"]["pdf"]}“.',
  find='Finde, was du brauchst',h=('Du möchtest','Lies'),rows=['Dein erstes Muster erstellen','Das Muster von Hand nähen','Mit der Stickmaschine nähen','Mit dem Stiftplotter zeichnen','Form, Rahmen, Muster und Farben wählen','Speichern, drucken oder ein Problem lösen','Mit Kindern und Jugendlichen nähen'],
- off='Offline nutzen',offt=f'[Offline-Version herunterladen]({Z}), die ZIP-Datei entpacken und die HTML-Datei im Browser auf einem Computer öffnen. Alles funktioniert offline.',
+ off='Offline nutzen',offt=f'[HTML-Datei herunterladen]({H}) und im Browser auf einem Computer öffnen. Es gibt sie auch als [ZIP-Datei]({Z}). Alles funktioniert offline.',
  lict=f'Der Code steht unter der Lizenz [GPL-3.0]({R}/blob/main/LICENSE). Die Muster, die du erstellst, sind für private und kommerzielle Nutzung völlig frei. Das Urtica design-Logo gehört Urtica design und fällt nicht unter die GPL.'))
 fn=lambda n:n.replace(' ','-')
 url=lambda n:W+quote(fn(n))

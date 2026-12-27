@@ -1,0 +1,21 @@
+name: Uten nett
+# Legger frakoblet-filene ved utgivelsen «uten-nett», så HTML-filen kan lastes ned direkte.
+on:
+  push:
+    branches: [main]
+    paths: ['uten-nett/**', '.github/workflows/uten-nett.yml']
+permissions:
+  contents: write
+concurrency: uten-nett
+jobs:
+  utgivelse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view uten-nett >/dev/null 2>&1 || gh release create uten-nett --target "$GITHUB_SHA" \
+            --title 'Versjon uten nett' \
+            --notes 'Last ned HTML-filen og åpne den i nettleseren på en datamaskin. Filene her oppdateres automatisk til siste versjon. / Download the HTML file and open it in a browser on a computer. The files here are always the latest version.'
+          gh release upload uten-nett uten-nett/*.html uten-nett/*.zip --clobber
