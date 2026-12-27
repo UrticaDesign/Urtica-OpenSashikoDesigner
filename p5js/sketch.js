@@ -1101,11 +1101,11 @@ function pdfOpts(){return isH()?{hand:true,paper:true,outline:false,center:true,
 function pdfSheet(){const{W,H}=M,k=72/25.4,P=PAT[S.pattern],md=(MODES.find(m=>m[0]===S.purpose)||MODES[0])[1],d=new Date();
  const s=Math.min(180/W,150/H),dw=W*s,dh=H*s,x0=(210-dw)/2,top=264;
  const T=(x,y,z,t)=>`BT /F${z>=11?2:1} ${z} Tf ${(x*k).toFixed(2)} ${(y*k).toFixed(2)} Td (${pEsc(t)}) Tj ET\n`;
- const lgx=210-15-LGW(20);let c=logoOps(lgx,265,20,0.3)+wrapW('Sashiko – '+tr(P.n),lgx-3-15,16).slice(0,1).map(l=>T(15,279,16,l)).join('')+wrapW(`${tr(md)} · ${W} × ${H} mm · ${X('tegningen er skalert')} ${fmt(s*100,0)} % · ${d.toLocaleDateString(loc())} ${X('kl.')} ${d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})}`,lgx-3-15,9).slice(0,2).map((l,i)=>T(15,273.2-i*3.6,9,l)).join('');
+ const lgx=210-15-LGW(12);let c=logoOps(lgx,265,12,0.35)+wrapW('Sashiko – '+tr(P.n),lgx-3-15,16).slice(0,1).map(l=>T(15,279,16,l)).join('')+wrapW(`${tr(md)} · ${W} × ${H} mm · ${X('tegningen er skalert')} ${fmt(s*100,0)} % · ${d.toLocaleDateString(loc())} ${X('kl.')} ${d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})}`,lgx-3-15,9).slice(0,2).map((l,i)=>T(15,273.2-i*3.6,9,l)).join('');
  c+=`q ${(k*s).toFixed(5)} 0 0 ${(-k*s).toFixed(5)} ${(x0*k).toFixed(3)} ${(top*k).toFixed(3)} cm\n${drawOps(pdfOpts())}0.7 G ${(.3/s).toFixed(3)} w 0 0 ${W} ${H} re S\nQ\n`;
  const wrap=(t,n)=>{const o=[];let l='';for(const w of t.split(' ')){if((l+' '+w).length>n){o.push(l);l=w}else l=l?l+' '+w:w}o.push(l);return o};
  const PG=[c];let y0=top-dh-10;const YB=20,YT=272;
- const col=(x,head,rows)=>{let y=y0,p=0;PG[p]+=T(x,y,11,head);y-=6;for(const r of rows){const ls=wrap(r,52);if(y-ls.length*4.1<YB&&ls.length*4.1<YT-YB){p++;if(PG[p]==null)PG[p]=logoOps(lgx,265,20,0.3)+T(15,279,11,'Sashiko – '+tr(P.n));y=YT-8}for(const[i,l]of ls.entries()){if(y<YB){p++;if(PG[p]==null)PG[p]=logoOps(lgx,265,20,0.3)+T(15,279,11,'Sashiko – '+tr(P.n));y=YT-8}PG[p]+=T(x+(i?3:0),y,8.5,l);y-=4.1}y-=.8}};
+ const col=(x,head,rows)=>{let y=y0,p=0;PG[p]+=T(x,y,11,head);y-=6;for(const r of rows){const ls=wrap(r,52);if(y-ls.length*4.1<YB&&ls.length*4.1<YT-YB){p++;if(PG[p]==null)PG[p]=logoOps(lgx,265,12,0.35)+T(15,279,11,'Sashiko – '+tr(P.n));y=YT-8}for(const[i,l]of ls.entries()){if(y<YB){p++;if(PG[p]==null)PG[p]=logoOps(lgx,265,12,0.35)+T(15,279,11,'Sashiko – '+tr(P.n));y=YT-8}PG[p]+=T(x+(i?3:0),y,8.5,l);y-=4.1}y-=.8}};
  col(15,X('Innstillinger'),settingsList().map(([a,b])=>`${a}: ${b}`).concat([`${X('Merk')}: ${X('rawsvg')}`,X('pdfvec')]));
  col(112,tr('Regelsjekk'),M.rules.map(([cl,t])=>(X(cl==='ok'?'OK':cl==='warn'?'Obs':'Feil')+' – ')+tr(t)));
  return pdfBytes(PG.map(c=>({w:210*k,h:297*k,c:c||''})))}
@@ -1140,7 +1140,7 @@ function sewGuidePages(pages){const k=72/25.4,P=PAT[S.pattern],L=layersC(),{W,H}
  yy-=1;for(const[col,t]of leg){if(lx>150){lx=15;yy-=4.5}c+=`${rgbS(col)} rg ${(lx*k).toFixed(2)} ${((yy-.3)*k).toFixed(2)} ${(3*k).toFixed(2)} ${(2.6*k).toFixed(2)} re f\n`+T(lx+4.5,yy,8.5,t);lx+=Math.max(45,cwm(8.5)*t.length+10)}
  c+=logoOps(210-15-LGW(12),8,12,0.35)+T(15,10,7,'Sashiko · '+tr(P.n)+' · '+designId());pages.push({w:595.28,h:841.89,c});
  /* tekstside */
- let t='',y=776;const TT=(s0,zz,x=50,b)=>{if(y<60){pages.push({w:595.28,h:841.89,c:t});t='';y=776}t+=`BT /F${b||zz>=11?2:1} ${zz} Tf ${x} ${y} Td (${pEsc(s0)}) Tj ET\n`;y-=zz*1.5};
+ let t='',y=776;const TT=(s0,zz,x=50,b)=>{if(y<60){t+=logoOps(210-15-LGW(12),8,12,0.35);pages.push({w:595.28,h:841.89,c:t});t='';y=776}t+=`BT /F${b||zz>=11?2:1} ${zz} Tf ${x} ${y} Td (${pEsc(s0)}) Tj ET\n`;y-=zz*1.5};
  const para=(s0,bul)=>{wrapW((bul?'– ':'')+s0,170,10).forEach((l,i)=>TT(l,10,bul&&i?60:50));y-=bul?1:4};
  TT(X('sgTitle')+' – '+tr(P.n),18);y-=6;TT(X('sgOrder'),14);para(X('sgO1'));if(NC()>1)para(X('sgO2'));if(P.kind==='st')para(X('sgOst'));if(P.kind==='loop')para(X('sgOloop'));
  const tips=[],id=S.pattern,has=(...a)=>a.includes(id);
@@ -1175,12 +1175,12 @@ function pdfOut(){const{W,H}=M,k=72/25.4,hand=S.purpose==='hand',P=PAT[S.pattern
  else{const fh=hand?17:0;let c=`q ${k} 0 0 ${-k} 0 ${((H+fh)*k).toFixed(3)} cm\n${ops}Q\n`;if(hand)c+=foot(pf(`${W} × ${H} mm`),W,17);pages.push({w:W*k,h:(H+fh)*k,c})}};
  mkPages(ops,'');if(hand&&NC()>1&&S.colorPages)COLS().forEach((h,i)=>mkPages(drawOps({...o,only:i}),`${X('Tråd')} ${i+1} ${X('av')} ${NC()} (${h})`));
  if(hand&&S.sewGuide)sewGuidePages(pages);
- if(S.settingsPage){let t='',y=776;const T=(s,z,x=50)=>{if(y<60){pages.push({w:595.28,h:841.89,c:t});t='';y=776}t+=`BT /F${z>=11?2:1} ${z} Tf ${x} ${y} Td (${pEsc(s)}) Tj ET\n`;y-=z*1.5};
+ if(S.settingsPage){let t='',y=776;const T=(s,z,x=50)=>{if(y<60){t+=logoOps(210-15-LGW(12),8,12,0.35);pages.push({w:595.28,h:841.89,c:t});t='';y=776}t+=`BT /F${z>=11?2:1} ${z} Tf ${x} ${y} Td (${pEsc(s)}) Tj ET\n`;y-=z*1.5};
   const wrap=(s,n)=>{const o=[];let l='';for(const w of s.split(' ')){if((l+' '+w).length>n){o.push(l);l=w}else l=l?l+' '+w:w}o.push(l);return o};
   T(X('Urtica OpenSashikoDesigner – innstillinger'),18);y-=6;for(const[a,b]of settingsList()){wrap(`${a}: ${b}`,92).forEach((l,i)=>T(l,10,i?62:50))}y-=8;T(tr('Regelsjekk'),14);
   for(const[cl,tx]of M.rules)wrap((X(cl==='ok'?'OK':cl==='warn'?'Obs':'Feil')+'  ')+tr(tx),92).forEach((l,i)=>T(l,10,i?62:50));
   if(hand){y-=8;T(X('Tips for håndsøm'),14);for(const l of[X('tip1'),X('tip2'),X('tip3'),X('tip4')])wrap('– '+l,92).forEach((x,i)=>T(x,10,i?62:50))}
-  y-=8;T(X('Merk'),14);wrap(X('rawsvg'),92).forEach((l,i)=>T(l,10,50));y-=2;wrap(X('pdfvec'),92).forEach((l,i)=>T(l,10,50));y-=8;T(X('Laget')+' '+new Date().toLocaleDateString(loc()),9);t+=logoOps(210-15-LGW(20),265,20,0.3);pages.push({w:595.28,h:841.89,c:t})}
+  y-=8;T(X('Merk'),14);wrap(X('rawsvg'),92).forEach((l,i)=>T(l,10,50));y-=2;wrap(X('pdfvec'),92).forEach((l,i)=>T(l,10,50));y-=8;T(X('Laget')+' '+new Date().toLocaleDateString(loc()),9);t+=logoOps(210-15-LGW(12),265,12,0.35);pages.push({w:595.28,h:841.89,c:t})}
  return pdfBytes(pages)}
 async function pngOut(){const{W,H}=M;let dpi=+S.pngDpi,px=W/25.4*dpi,py=H/25.4*dpi;const lim=16e6;let note='';if(px*py>lim){const f=Math.sqrt(lim/(px*py));dpi=Math.floor(dpi*f);px=W/25.4*dpi;py=H/25.4*dpi;note=` (redusert til ${dpi} dpi)`}
  const cv=document.createElement('canvas');cv.width=Math.round(px);cv.height=Math.round(py);const ctx=cv.getContext('2d');renderTo(ctx,dpi/25.4,0,0,{look:look(),clear:S.pngClear});
@@ -1223,7 +1223,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.langs button');
 function guidePdf(){const g=GD[gLang]||GD.no,k=72/25.4,pages=[];let c='',y=0;const W=210,H=297;
  const wrap=(t,n)=>{const o=[];let l='';for(const w of t.split(' ')){if((l+' '+w).length>n){o.push(l);l=w}else l=l?l+' '+w:w}o.push(l);return o};
  const T=(x,yy,z,t)=>{c+=`BT /F${z>=11?2:1} ${z} Tf ${(x*k).toFixed(2)} ${(yy*k).toFixed(2)} Td (${pEsc(t)}) Tj ET\n`};
- const page=()=>{if(c){c+=logoOps(W-15-LGW(20),4,20,0.3);T(15,12,8,`${tr('Urtica OpenSashikoDesigner')} · ${g.title} · ${pages.length+1}`);pages.push({w:W*k,h:H*k,c})}c='';y=H-20};
+ const page=()=>{if(c){c+=logoOps(W-15-LGW(12),4,12,0.35);T(15,12,8,`${tr('Urtica OpenSashikoDesigner')} · ${g.title} · ${pages.length+1}`);pages.push({w:W*k,h:H*k,c})}c='';y=H-20};
  const need=h=>{if(y-h<26)page()};
  page();T(15,y,20,tr('Urtica OpenSashikoDesigner'));y-=9;T(15,y,14,g.title);y-=9;
  for(const l of wrap(g.leadFull||g.lead,88)){need(6);T(15,y,10.5,l);y-=5.2}y-=3;

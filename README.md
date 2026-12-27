@@ -3,7 +3,10 @@
 Et verktøy i nettleseren som lager sashiko-mønstre til håndsøm, broderisymaskin og penplotter, med mål i millimeter.
 Hele programmet er én HTML-fil.
 
-*Laget av Urtica design.*
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/urtica-design-logo-lys.svg">
+  <img src="assets/urtica-design-logo.svg" alt="Laget av Urtica design" width="90">
+</picture>
 
 [English summary below](#english-summary)
 
@@ -34,6 +37,7 @@ Programmet trenger nett når det åpnes, fordi p5.js hentes fra cdnjs.
 ## Filer
 
 - [`index.html`](index.html): hele programmet i én fil.
+- [`assets/`](assets): Urtica design-logoen.
 - [`p5js/`](p5js): samme program delt i `index.html`, `sketch.js` og `style.css`, for p5.js Web Editor eller VS Code.
 
 ## Personvern
@@ -46,6 +50,7 @@ Google Fonts, så disse tjenestene mottar vanlige nettforespørsler.
 - **Kildekode:** © 2026 Urtica design, GNU General Public License v3.0, se [LICENSE](LICENSE). Den som deler en endret
   versjon, må også dele kildekoden under samme lisens.
 - **Mønstrene du lager:** helt frie til privat og kommersiell bruk.
+- **Urtica design-logoen:** tilhører Urtica design og er ikke omfattet av GPL-lisensen.
 
 Kode og skrift fra andre har egne lisenser:
 
@@ -62,4 +67,5 @@ Kode og skrift fra andre har egne lisenser:
 files. Download [`index.html`](index.html) and open it in a browser (it needs internet access to load p5.js).
 The interface is available in Norwegian, Danish, English, Swedish and German.
 
-License: [GNU GPL v3.0](LICENSE) © 2026 Urtica design. The patterns you make are yours.
+License: [GNU GPL v3.0](LICENSE) © 2026 Urtica design. The patterns you make are yours. The Urtica design logo belongs to
+Urtica design and is not covered by the GPL.
