@@ -6,8 +6,8 @@ import json,os,re,sys
 from urllib.parse import quote
 html=open(sys.argv[1],encoding='utf-8').read()
 g=json.loads(re.search(r'id="guidedata"[^>]*>(.*?)</script>',html,re.S).group(1))
-R='https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner'; W=R+'/wiki/'; RAW='https://raw.githubusercontent.com/UrticaDesign/Urtica-OpenSashikoDesigner/main/'
-APP='https://urticadesign.github.io/Urtica-OpenSashikoDesigner/'
+R='https://github.com/UrticaDesign/UrticaOpenSashiko'; W=R+'/wiki/'; RAW='https://raw.githubusercontent.com/UrticaDesign/UrticaOpenSashiko/main/'
+APP='https://urticadesign.github.io/UrticaOpenSashiko/'
 H=R+'/releases/latest/download/UrticaOpenSashiko-uten-nett.html'
 Z=R+'/raw/main/uten-nett/UrticaOpenSashiko-uten-nett.zip'
 out=os.path.join(sys.argv[2],'')
