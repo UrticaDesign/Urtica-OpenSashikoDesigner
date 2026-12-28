@@ -6,10 +6,10 @@ import json,os,re,sys
 from urllib.parse import quote
 html=open(sys.argv[1],encoding='utf-8').read()
 g=json.loads(re.search(r'id="guidedata"[^>]*>(.*?)</script>',html,re.S).group(1))
-R='https://github.com/UrticaDesign/Urtica-OpenSashikoDesigner'; W=R+'/wiki/'; RAW='https://raw.githubusercontent.com/UrticaDesign/Urtica-OpenSashikoDesigner/main/'
-APP='https://urticadesign.github.io/Urtica-OpenSashikoDesigner/'
-H=R+'/releases/latest/download/Urtica-OpenSashikoDesigner-uten-nett.html'
-Z=R+'/raw/main/uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip'
+R='https://github.com/UrticaDesign/UrticaOpenSashiko'; W=R+'/wiki/'; RAW='https://raw.githubusercontent.com/UrticaDesign/UrticaOpenSashiko/main/'
+APP='https://urticadesign.github.io/UrticaOpenSashiko/'
+H=R+'/releases/latest/download/UrticaOpenSashiko-uten-nett.html'
+Z=R+'/raw/main/uten-nett/UrticaOpenSashiko-uten-nett.zip'
 out=os.path.join(sys.argv[2],'')
 order=['no','da','sv','en','de']; name=dict(no='Norsk',da='Dansk',sv='Svenska',en='English',de='Deutsch')
 home=dict(no='Home',da='Dansk',sv='Svenska',en='English',de='Deutsch')
@@ -57,7 +57,7 @@ def langs(cur,i=None):
 btn=lambda l:f'<a href="{APP}"><img src="{RAW}assets/knapper/apne-{T[l]["b"]}.png" width="320" alt="{T[l]["open"]}"></a>'
 def w(n,s): open(out+fn(n)+'.md','w',encoding='utf-8').write(s.rstrip()+'\n')
 names=[p for l in order for p in P[l]]; assert len(set(names))==35
-side='[**Urtica OpenSashikoDesigner**]('+url('Home')+')\n'
+side='[**UrticaOpenSashiko**]('+url('Home')+')\n'
 for l in order:
     t=T[l]; sec=g[l]['s']; assert len(sec)==7
     lead=g[l]['lead'].split('. ')[0]+'.'
@@ -95,4 +95,4 @@ for l in order:
 w('_Sidebar',side)
 w('_Footer',f'''<picture><source media="(prefers-color-scheme: dark)" srcset="{RAW}assets/urtica-design-logo-lys.svg"><img src="{RAW}assets/urtica-design-logo.svg" width="80" alt="Urtica design"></picture>
 
-© 2026 Urtica design · [GPL-3.0]({R}/blob/main/LICENSE) · [Urtica OpenSashikoDesigner]({APP}) · [GitHub]({R})''')
+© 2026 Urtica design · [GPL-3.0]({R}/blob/main/LICENSE) · [UrticaOpenSashiko]({APP}) · [GitHub]({R})''')

@@ -1,7 +1,7 @@
 """Bygger alt som lages av index.html:
 
-  uten-nett/Urtica-OpenSashikoDesigner-uten-nett.html  – én fil som virker uten nett
-  uten-nett/Urtica-OpenSashikoDesigner-uten-nett.zip   – samme fil, pakket for nedlasting
+  uten-nett/UrticaOpenSashiko-uten-nett.html  – én fil som virker uten nett
+  uten-nett/UrticaOpenSashiko-uten-nett.zip   – samme fil, pakket for nedlasting
   p5js/                                                – p5.js-prosjektet, også uten nett
 
 Bruk: python3 verktoy/bygg-uten-nett.py      (kjør på nytt hver gang index.html er endret)
@@ -27,7 +27,7 @@ h=bytt(h,'<html lang="no">','<html lang="no" data-uten-nett>')
 
 en=bytt(h,P5,'<script>'+p5+'</script>')
 assert not re.search(r'(?:src|href)="https?://[^"]*\.(?:js|css)|fonts\.g(?:oogleapis|static)|cdnjs',en),'noe hentes fortsatt fra nettet'
-N='Urtica-OpenSashikoDesigner-uten-nett'
+N='UrticaOpenSashiko-uten-nett'
 skriv(en,R,'uten-nett',N+'.html')
 with zipfile.ZipFile(os.path.join(R,'uten-nett',N+'.zip'),'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
     # fast tidsstempel, så zip-filen bare endres når innholdet gjør det
@@ -38,7 +38,7 @@ ih=re.sub(r'<style>\n?.*?</style>\n?','',h,flags=re.S)
 ih=bytt(ih,'</head>','<link rel="stylesheet" href="style.css">\n</head>')
 ih=bytt(ih,P5,'<script src="p5.min.js"></script>')
 i=ih.rindex('<script>'); j=ih.rindex('</script>')
-sk='// Urtica OpenSashikoDesigner – Urtica design\n// p5.js-prosjekt: index.html + sketch.js + style.css\n'+ih[i+8:j].lstrip('\n')
+sk='// UrticaOpenSashiko – Urtica design\n// p5.js-prosjekt: index.html + sketch.js + style.css\n'+ih[i+8:j].lstrip('\n')
 for n,t in (('index.html',ih[:i]+'<script src="sketch.js">'+ih[j:]),('style.css',css),('sketch.js',sk)): skriv(t,R,'p5js',n)
 shutil.copyfile(os.path.join(V,'p5','p5.min.js'),os.path.join(R,'p5js','p5.min.js'))
 print('ferdig:',N,len(en)//1024,'kB')

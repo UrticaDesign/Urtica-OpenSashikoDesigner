@@ -1,6 +1,6 @@
 /* Lar siden åpnes uten nett når den ligger på GitHub Pages.
    Med nett brukes alltid siste versjon. Uten nett vises frakoblet-filen fra mellomlageret. */
-const LAGER='osd-uten-nett',FIL='uten-nett/Urtica-OpenSashikoDesigner-uten-nett.html';
+const LAGER='osd-uten-nett',FIL='uten-nett/UrticaOpenSashiko-uten-nett.html';
 const hent=async()=>{const r=await fetch(FIL,{cache:'no-cache'});if(r.ok)await(await caches.open(LAGER)).put(FIL,r)};
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(hent())});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
