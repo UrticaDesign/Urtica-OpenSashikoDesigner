@@ -807,7 +807,9 @@ let tm=0,hist=[],hi=-1,htm=0;
 function changed(){linkEdited();clearTimeout(tm);const since=performance.now()-lastRun;tm=setTimeout(()=>{requestAnimationFrame(()=>{regen()})},since>150?0:60);try{localStorage.setItem('sashiko-gen-v1',JSON.stringify(S))}catch(e){}clearTimeout(htm);htm=setTimeout(pushHist,400)}
 function pushHist(){const s=JSON.stringify(S);if(hist[hi]===s)return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1}
 function restore(s){linkEdited();S={...DEF};merge(JSON.parse(s));renderPanel();sizeStage();regen();try{localStorage.setItem('sashiko-gen-v1',JSON.stringify(S))}catch(e){}}
-function msg(t){$('#msg').textContent=tr(t)}
+/* Nedlasting øverst på siden viser meldingen der også, for den vanlige linjen kan være utenfor skjermen. */
+let dlTop=false;
+function msg(t){$('#msg').textContent=tr(t);if(dlTop)$('#dlmsg').textContent=tr(t)}
 
 /* ---------- delingslenke ----------
    Innstillingene pakkes som bits og skrives med 0-9A-Za-z etter # i adressen. Siden på claude.ai slipper
@@ -1559,10 +1561,21 @@ const dlP=(window.claude&&typeof window.claude.use==='function')?window.claude.u
 async function save(name,data,mime){msg('Lager '+name+' …');const DL=await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),4000))]);
  if(DL){try{await DL.save({filename:name,data});msg('Lagret '+name);return true}catch(e){msg(e&&e.code==='declined'?'Lagring avbrutt.':e&&e.code==='host_unavailable'?'Appen kan ikke lagre filer her – åpne siden i en nettleser.':'Kunne ikke lagre: '+(e&&(e.code||e.message)));return false}}
  try{const blob=new Blob([data],{type:'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('Nedlasting startet: '+name+'. Skjer ingenting, bruk «Kopier plotter-SVG».')}catch(e){msg('Nedlasting er ikke tilgjengelig her.')}}
+/* Zip uten komprimering, så alle tre filene kan lagres med ett trykk. Safari på iPad stopper flere nedlastinger på rad. */
+const CRCT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function zipFiles(files){const te=new TextEncoder(),parts=[],cen=[],d=new Date(),tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dt=d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate();let off=0,cl=0;
+ const rec=(n,f)=>{const b=new Uint8Array(n),v=new DataView(b.buffer);let p=0;for(const[s,x]of f){s===2?v.setUint16(p,x,true):v.setUint32(p,x,true);p+=s}return b};
+ for(const[name,u]of files){const nm=te.encode(name);let c=0xffffffff;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);c=(c^0xffffffff)>>>0;
+  const com=[[2,20],[2,0x800],[2,0],[2,tm],[2,dt],[4,c],[4,u.length],[4,u.length],[2,nm.length],[2,0]];
+  parts.push(rec(30,[[4,0x04034b50],...com]),nm,u);const ce=rec(46,[[4,0x02014b50],[2,20],...com,[2,0],[2,0],[2,0],[4,0],[4,off]]);cen.push(ce,nm);off+=30+nm.length+u.length;cl+=46+nm.length}
+ return new Blob([...parts,...cen,rec(22,[[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,cl],[4,off],[2,0]])],{type:'application/zip'})}
+async function allFiles(){msg('Lager SVG, PDF og PNG …');await new Promise(r=>setTimeout(r,30));const te=new TextEncoder(),svg=isH()?svgHand():isD()?svgInk():svgPlot(),pdf=pdfSheet(),png=await pngOut();
+ const files=[[fname('svg',isD()?'-inkstitch':''),te.encode(svg.svg)],[fname('pdf','-oversikt'),new Uint8Array(await new Blob([pdf]).arrayBuffer())],[fname('png'),new Uint8Array(await png.b.arrayBuffer())]];
+ if(await save(fname('zip','-alle'),zipFiles(files),'application/zip')!==false)msg('Alle tre filene ligger i én zip-fil. På iPad: trykk på den i Filer-appen, så pakkes den ut.')}
 const slug=t=>String(t).toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'o').replace(/å/g,'a').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const fname=(ext,suf='')=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),[W,H]=dims();return`sashiko-${{hand:'haandsom',digital:'broderisymaskin',plotter:'penplotter'}[S.purpose]}-${slug(PAT[S.pattern].n)}-${W}x${H}mm-${designId()}-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}${suf}.${ext}`};
 
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;let a=b.dataset.act;if(a==='svg')a=isH()?'svgHand':isD()?'svgInk':'svgPlot';
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;let a=b.dataset.act;if(a==='svg')a=isH()?'svgHand':isD()?'svgInk':'svgPlot';dlTop=!!b.closest('.dl');if(!dlTop)$('#dlmsg').textContent='';
  if(a==='zin')zoom(1.5);else if(a==='zout')zoom(1/1.5);else if(a==='fit'){Z.z=1;Z.px=Z.py=0;zoom(1)}
  else if(a==='undo'){if(hi>0){hi--;restore(hist[hi])}}else if(a==='redo'){if(hi<hist.length-1){hi++;restore(hist[hi])}}
  else if(a==='sim')simOpen();else if(a==='simclose')simClose();else if(a==='simplay')simPlay(!(SIM&&SIM.play));else if(a==='simprev')simStep(-1);else if(a==='simnext')simStep(1);
@@ -1579,6 +1592,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='wsel'){wSel=+b.dataset.i||0;drawWheel()}
  else if(a==='seed'){S.seed=1+Math.floor(Math.random()*9999);renderPanel();changed()}else if(a==='hseed'){S.handSeed=1+Math.floor(Math.random()*9999);if(!S.handJit)S.handJit=30;renderPanel();changed()}
  else if(a==='reset'){S={...DEF};renderPanel();sizeStage();changed();msg('Innstillingene er tilbakestilt. Bruk «Angre» for å gå tilbake.')}
+ else if(a==='allfiles'){b.disabled=true;try{await allFiles()}catch(err){console.error(err);msg('Kunne ikke lagre: '+(err&&err.message))}finally{b.disabled=false}}
  else if(a==='svgHand')await save(fname('svg'),svgHand().svg,'image/svg+xml');
  else if(a==='svgPlot'){const r=svgPlot();await save(fname('svg'),r.svg,'image/svg+xml');msg($('#msg').textContent+` · pennløft-strekning ${fmt(r.up/1000,2)} m`)}
  else if(a==='svgInk'){const r=svgInk();await save(fname('svg','-inkstitch'),r.svg,'image/svg+xml');msg($('#msg').textContent+` · ${fmt(r.n,0)} ${tr(RW()?r.n===1?'streng':'strenger':'linjer')}`)}
