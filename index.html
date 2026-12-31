@@ -312,8 +312,10 @@ function hRandom(){const R=(a,b)=>a+Math.random()*(b-a);if(S.harmony==='free'){S
 function hReset(){S.hSpread=100;for(let i=2;i<=6;i++){S['hd'+i]=0;S['hs'+i]=-1}}
 
 for(const k in PAT)PAT[k].id=k;
-let S={...DEF};
-try{const j=JSON.parse(localStorage.getItem('sashiko-gen-v1')||'null');if(j)merge(j)}catch(e){}S.view=S.purpose==='hand'?'template':'paper';
+/* det nye besøk og «Tilbakestill» åpner med. DEF endres ikke: lagrede design og delingslenker bygger på den */
+const START={...DEF,pattern:'koshi',size:14};
+let S={...START};
+try{const j=JSON.parse(localStorage.getItem('sashiko-gen-v1')||'null');if(j){S={...DEF};merge(j)}}catch(e){}S.view=S.purpose==='hand'?'template':'paper';
 function merge(o){if(o&&o.tmpl==='both'){o={...o,tmpl:'stitches',greyLine:true}}if(o&&typeof o==='object'&&'pattern' in o&&'jitter' in o&&!('warpV' in o))o={...o,warpV:1};for(const k in DEF)if(o&&k in o&&typeof o[k]===typeof DEF[k])S[k]=o[k];applyRules();if(!PAT[S.pattern])S.pattern=DEF.pattern;if(!FORMATS[S.format])S.format=DEF.format;S.nColors=Math.max(1,Math.min(6,Math.round(S.nColors)||1));if(!CMODES.some(m=>m[0]===S.colorMode))S.colorMode='alt';if(!HARMS.some(m=>m[0]===S.harmony))S.harmony='free';for(const k of CKEYS)if(!/^#[0-9a-fA-F]{6}$/.test(S[k]))S[k]=DEF[k];if(!['hand','digital','plotter'].includes(S.purpose))S.purpose='hand';if(!['template','fabric','paper'].includes(S.view))S.view='template';if(S.purpose==='digital'&&S.view==='template')S.view='paper';const pv=PAT[S.pattern].vars;if(pv)pv.forEach((v,i)=>{const k='v'+(i+1);if(!(S[k]>=v[1]&&S[k]<=v[2]))S[k]=v[4]})}
 
 function dims(){const f=FORMATS[S.format];let w=f[0],h=f[1];if(w!==h&&S.orient==='l')[w,h]=[h,w];return[w,h]}
@@ -1800,7 +1802,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='cseed'){S.colorSeed=1+Math.floor(Math.random()*9999);renderPanel();changed()}
  else if(a==='wsel'){wSel=+b.dataset.i||0;drawWheel()}
  else if(a==='seed'){S.seed=1+Math.floor(Math.random()*9999);renderPanel();changed()}else if(a==='hseed'){S.handSeed=1+Math.floor(Math.random()*9999);if(!S.handJit)S.handJit=30;renderPanel();changed()}
- else if(a==='reset'){S={...DEF};renderPanel();sizeStage();changed();msg('Innstillingene er tilbakestilt. Bruk «Angre» for å gå tilbake.')}
+ else if(a==='reset'){S={...START};renderPanel();sizeStage();changed();msg('Innstillingene er tilbakestilt. Bruk «Angre» for å gå tilbake.')}
  else if(a==='allfiles'){b.disabled=true;try{await allFiles()}catch(err){console.error(err);msg('Kunne ikke lagre: '+(err&&err.message))}finally{b.disabled=false}}
  else if(a==='svgHand')await save(fname('svg'),svgHand().svg,'image/svg+xml');
  else if(a==='svgPlot'){const r=svgPlot();await save(fname('svg'),r.svg,'image/svg+xml');msg($('#msg').textContent+` · pennløft-strekning ${fmt(r.up/1000,2)} m`)}
