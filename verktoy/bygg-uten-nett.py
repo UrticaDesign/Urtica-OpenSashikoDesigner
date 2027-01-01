@@ -21,6 +21,8 @@ assert '</script' not in p5
 P5='<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>'
 # skriften bygges inn i stedet for å hentes fra Google Fonts
 h=re.sub(r'<link rel="preconnect"[^>]*>\n','',h)
+# ikonfilene ligger bare på nettsiden; faneikonet er innebygd og blir med
+h=re.sub(r'<link rel="(?:apple-touch-icon|manifest)"[^>]*>\n','',h)
 m=re.findall(r'<link href="https://fonts\.googleapis\.com[^>]*>\n',h); assert len(m)==1
 h=bytt(h,m[0],'<style>\n'+font+'\n</style>\n')
 h=bytt(h,'<html lang="no">','<html lang="no" data-uten-nett>')
